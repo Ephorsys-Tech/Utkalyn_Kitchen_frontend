@@ -41,7 +41,7 @@ const steps = [
 
 const SubscriptionSteps = () => {
   return (
-    <section className="overflow-hidden bg-[#FAF7F0] px-5 py-20 sm:px-8 sm:py-8 lg:px-14 xl:px-20">
+    <section className="overflow-hidden bg-[#FAF7F0] px-5 py-10 sm:px-8 sm:py-8 lg:px-14 xl:px-20">
       <div className="mx-auto">
         {/* Heading */}
         <motion.div

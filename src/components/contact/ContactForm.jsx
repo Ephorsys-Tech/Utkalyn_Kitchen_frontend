@@ -36,7 +36,7 @@ const ContactFormSection = () => {
   };
 
   return (
-    <section className="bg-[#FAF7F0] px-5 py-16 sm:px-8 lg:px-14 xl:px-20 lg:py-24">
+    <section className="bg-[#FAF7F0] px-5 py-14 sm:px-8 lg:px-14 xl:px-20 lg:py-24">
       <div className="grid items-stretch lg:grid-cols-2">
 
         {/* LEFT BLACK PANEL */}

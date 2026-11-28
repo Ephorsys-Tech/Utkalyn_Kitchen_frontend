@@ -60,7 +60,7 @@ const FlexibleSubscription = () => {
   };
 
   return (
-    <section className="overflow-hidden bg-white px-5 py-20 sm:px-8 sm:py-4 lg:px-14 xl:px-20">
+    <section className="overflow-hidden bg-white px-5 pt-1 pb-13 sm:px-8 sm:py-4 lg:px-14 xl:px-20">
       <div className="mx-auto grid grid-cols-1 items-center gap-14 lg:grid-cols-2 lg:gap-16">
         {/* Left Content */}
         <motion.div
@@ -167,7 +167,7 @@ const FlexibleSubscription = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.3 }}
-            className="absolute -bottom-7 right-4 flex items-center gap-4 rounded-2xl bg-red-600 px-5 py-4 shadow-xl shadow-red-200/50 sm:-right-5 sm:px-7"
+            className="absolute -bottom-13 right-4 flex items-center gap-4 rounded-2xl bg-red-600 px-5 py-4 shadow-xl shadow-red-200/50 sm:-right-5 sm:px-7"
           >
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/20 text-white">
               <PauseCircle size={27} />

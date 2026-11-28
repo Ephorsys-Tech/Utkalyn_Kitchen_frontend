@@ -5,7 +5,7 @@ import {
   Utensils,
   CalendarDays,
   Info,
-  Mail,
+  UserRound,
 } from "lucide-react";
 
 const mobileLinks = [
@@ -13,7 +13,7 @@ const mobileLinks = [
   { name: "Packages", path: "/packages", icon: CalendarDays },
   { name: "Menu", path: "/menu", icon: Utensils, center: true },
   { name: "About", path: "/about", icon: Info },
-  { name: "Contact", path: "/contact", icon: Mail },
+  { name: "Profile", path: "/profile", icon: UserRound },
 ];
 
 const MobileBottomNav = () => {

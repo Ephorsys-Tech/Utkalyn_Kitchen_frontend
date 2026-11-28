@@ -1,4 +1,3 @@
-import MobileBottomNav from "./components/MobileBottomNav"
 import ScrollToTop from "./components/ScrollToTop"
 import AppRoutes from "./routes"
 
@@ -7,7 +6,6 @@ const App = () => {
     <>
       <ScrollToTop />
       <AppRoutes />
-      <MobileBottomNav />
     </>
   )
 }

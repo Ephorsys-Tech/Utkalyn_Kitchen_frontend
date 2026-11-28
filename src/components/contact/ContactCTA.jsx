@@ -4,7 +4,7 @@ import { ArrowUpRight } from "lucide-react";
 
 const ContactCTA = () => {
   return (
-    <section className="bg-[#FAF7F0] px-5 py-4 sm:px-8 lg:px-14 xl:px-20">
+    <section className="bg-[#FAF7F0] px-5 0y-1 sm:px-8 lg:px-14 xl:px-20">
       <div className="relative overflow-hidden rounded-2xl bg-black px-6 py-7 sm:px-8">
         {/* Decorative circles */}
         <div className="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-red-600/10 blur-2xl" />

@@ -90,7 +90,7 @@ const Footer = () => {
   }
 
   return (
-    <footer className='bg-[#FAF7F0] px-4 pb-5 pt-16 sm:px-8 lg:px-14 xl:px-20'>
+    <footer className='bg-[#FAF7F0] px-4 pb-27 pt-0 sm:px-8 lg:px-14 xl:px-20'>
       <div className='relative isolate overflow-hidden rounded-[28px] bg-gradient-to-br from-red-600 via-red-700 to-red-900'>
         {/* Decorative rings */}
         <div className='pointer-events-none absolute -right-36 -top-52 -z-10 h-[500px] w-[500px] rounded-full border-[75px] border-white/10' />
