@@ -102,7 +102,7 @@ const TodaysSpecial = () => {
               {/* Food Details */}
               <div className="mt-5 text-center">
 
-                <h3 className="text-base font-bold text-[#242424] sm:text-lg">
+                <h3 className="text-base font-bold text-yellow-500 sm:text-lg">
                   {food.name}
                 </h3>
 

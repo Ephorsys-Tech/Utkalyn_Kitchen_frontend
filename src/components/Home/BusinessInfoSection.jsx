@@ -26,7 +26,7 @@ const BusinessInfoSection = () => {
   return (
     <section className="relative bg-white px-5 py-0 sm:px-8 lg:px-14 lg:py-5 xl:px-20">
 
-      <div className="mx-auto grid max-w-5xl grid-cols-1 gap-5 sm:grid-cols-3">
+      <div className="mx-auto grid max-w-5xl grid-cols-1 gap-1 sm:grid-cols-3">
 
         {businessInfo.map((item) => {
           const Icon = item.icon;

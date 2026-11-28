@@ -44,7 +44,7 @@ const cardVariants = {
 
 const HowItWorks = () => {
   return (
-    <section className="relative overflow-hidden bg-red-600 px-5 py-20 sm:px-8 lg:px-14 xl:px-20 lg:py-7">
+    <section className="relative overflow-hidden bg-red-600 px-5 py-10 sm:px-8 lg:px-14 xl:px-20 lg:py-7">
 
       <div className="mx-auto">
 
@@ -60,7 +60,7 @@ const HowItWorks = () => {
             Simple & Convenient
           </p>
 
-          <h2 className="text-3xl font-bold leading-tight tracking-tight text-black sm:text-4xl lg:text-[46px]">
+          <h2 className="text-3xl font-bold leading-tight tracking-tight text-yellow-500 sm:text-4xl lg:text-[46px]">
             Good Food, Just Three{" "}
             <span className="text-[#f7f6f6]">Steps Away</span>
           </h2>
