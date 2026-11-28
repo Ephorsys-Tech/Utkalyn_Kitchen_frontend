@@ -1,4 +1,3 @@
-
 import { motion } from "framer-motion";
 import {
   Sun,
@@ -52,16 +51,10 @@ const MenuGrid = ({
       {/* Menu Heading */}
       <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0">
-         
-
           <h2 className="-mt-7 sm:mt-0 text-3xl font-extrabold text-[#242424] sm:text-4xl">
             {selectedDay}'s Menu
           </h2>
-
-         
         </div>
-
-       
       </div>
 
       {/* Meal Cards */}
@@ -84,12 +77,12 @@ const MenuGrid = ({
               >
                 {/* Meal Heading */}
                 <div className="mb-2 flex items-center gap-2 sm:mb-4 sm:gap-3">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FFF3DC] text-[#E99512] sm:h-10 sm:w-10 sm:rounded-xl">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-600 sm:h-10 sm:w-10 sm:rounded-xl">
                     <Icon size={17} className="sm:hidden" />
                     <Icon size={20} className="hidden sm:block" />
                   </div>
 
-                  <div className="min-w-0 ">
+                  <div className="min-w-0">
                     <h3 className="text-sm font-extrabold text-[#242424] sm:text-lg">
                       {meal.name}
                     </h3>
@@ -101,9 +94,9 @@ const MenuGrid = ({
                 </div>
 
                 {/* Food Card */}
-                <div className="overflow-hidden rounded-xl border border-orange-100 bg-white shadow-sm transition-shadow duration-300 hover:shadow-lg sm:rounded-2xl">
+                <div className="overflow-hidden rounded-xl border border-red-100 bg-white shadow-sm transition-shadow duration-300 hover:shadow-lg sm:rounded-2xl">
                   {/* Food Image */}
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-orange-50">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-red-50">
                     <img
                       src={dish.image}
                       alt={dish.name}
@@ -111,7 +104,7 @@ const MenuGrid = ({
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
 
-                    <div className="absolute bottom-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-[#A94F0B] shadow-sm transition-colors group-hover:bg-[#FB9700] group-hover:text-white sm:bottom-3 sm:right-3 sm:h-9 sm:w-9">
+                    <div className="absolute bottom-2 right-2 flex h-7 w-7 items-center justify-center rounded-full bg-white/95 text-red-600 shadow-sm transition-colors group-hover:bg-red-600 group-hover:text-white sm:bottom-3 sm:right-3 sm:h-9 sm:w-9">
                       <ArrowUpRight size={15} />
                     </div>
                   </div>
@@ -126,7 +119,7 @@ const MenuGrid = ({
                       {dish.description}
                     </p>
 
-                    <div className="mt-3 h-1 w-6 rounded-full bg-[#FB9700] transition-all duration-300 group-hover:w-10 sm:mt-4 sm:w-8 sm:group-hover:w-14" />
+                    <div className="mt-3 h-1 w-6 rounded-full bg-red-600 transition-all duration-300 group-hover:w-10 sm:mt-4 sm:w-8 sm:group-hover:w-14" />
                   </div>
                 </div>
               </motion.article>
@@ -134,10 +127,10 @@ const MenuGrid = ({
           })}
         </div>
       ) : (
-        <div className="rounded-2xl border border-orange-100 bg-white px-5 py-12 text-center">
+        <div className="rounded-2xl border border-red-100 bg-white px-5 py-12 text-center">
           <Utensils
             size={32}
-            className="mx-auto text-orange-300"
+            className="mx-auto text-red-300"
           />
 
           <h3 className="mt-3 font-bold text-[#242424]">

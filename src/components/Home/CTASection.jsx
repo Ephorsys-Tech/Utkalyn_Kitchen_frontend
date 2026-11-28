@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -19,9 +18,9 @@ const CTASection = () => {
         className="relative isolate overflow-hidden rounded-[32px] bg-[#FAF1DF]"
       >
 
-        {/* Orange Curved Shape */}
+        {/* Red Curved Shape */}
         <div
-          className="pointer-events-none absolute -right-24 -top-36 -z-10 h-[500px] w-[500px] rounded-full bg-[#F59E0B] sm:-right-16 sm:-top-48 sm:h-[600px] sm:w-[600px]"
+          className="pointer-events-none absolute -right-24 -top-36 -z-10 h-[500px] w-[500px] rounded-full bg-red-600 sm:-right-16 sm:-top-48 sm:h-[600px] sm:w-[600px]"
         />
 
         {/* Inner Decorative Ring */}
@@ -51,7 +50,7 @@ const CTASection = () => {
             >
               Make Every Day
               <br />
-              <span className="text-[#E99512]">
+              <span className="text-red-600">
                 A Little More Delicious.
               </span>
             </motion.h2>
@@ -67,7 +66,7 @@ const CTASection = () => {
 
               <Link
                 to="/packages"
-                className="group inline-flex items-center justify-center gap-3 rounded-full bg-[#F59E0B] px-7 py-4 text-sm font-bold text-[#242424] shadow-md shadow-orange-200/70 transition-all duration-300 hover:-translate-y-1 hover:bg-[#E99512]"
+                className="group inline-flex items-center justify-center gap-3 rounded-full bg-red-600 px-7 py-4 text-sm font-bold text-white shadow-md shadow-red-200/70 transition-all duration-300 hover:-translate-y-1 hover:bg-red-700"
               >
                 Choose Your Plan
                 <ArrowRight
@@ -78,7 +77,7 @@ const CTASection = () => {
 
               <Link
                 to="/menu"
-                className="group inline-flex items-center justify-center gap-3 rounded-full border border-[#242424]/15 bg-white/70 px-7 py-4 text-sm font-bold text-[#242424] transition-all duration-300 hover:border-[#F59E0B] hover:bg-white"
+                className="group inline-flex items-center justify-center gap-3 rounded-full border border-[#242424]/15 bg-white/70 px-7 py-4 text-sm font-bold text-[#242424] transition-all duration-300 hover:border-red-600 hover:bg-white"
               >
                 Explore Menu
                 <ArrowUpRight
@@ -103,12 +102,12 @@ const CTASection = () => {
 
             <div className="absolute h-44 w-44 rounded-full border border-dashed border-[#242424]/20 sm:h-56 sm:w-56" />
 
-            <div className="relative flex h-36 w-36 items-center justify-center rounded-full bg-white shadow-xl shadow-orange-900/10 sm:h-48 sm:w-48">
+            <div className="relative flex h-36 w-36 items-center justify-center rounded-full bg-white shadow-xl shadow-red-900/10 sm:h-48 sm:w-48">
               <div className="flex h-28 w-28 items-center justify-center rounded-full bg-[#FFF3DC] sm:h-36 sm:w-36">
                 <Utensils
                   size={65}
                   strokeWidth={1.3}
-                  className="text-[#E99512] sm:h-20 sm:w-20"
+                  className="text-red-600 sm:h-20 sm:w-20"
                 />
               </div>
             </div>

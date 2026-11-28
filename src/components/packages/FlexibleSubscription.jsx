@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -63,7 +62,6 @@ const FlexibleSubscription = () => {
   return (
     <section className="overflow-hidden bg-white px-5 py-20 sm:px-8 sm:py-4 lg:px-14 xl:px-20">
       <div className="mx-auto grid grid-cols-1 items-center gap-14 lg:grid-cols-2 lg:gap-16">
-
         {/* Left Content */}
         <motion.div
           variants={containerVariants}
@@ -72,11 +70,9 @@ const FlexibleSubscription = () => {
           viewport={{ once: true, amount: 0.2 }}
         >
           <motion.div variants={itemVariants}>
-          
-
             <h2 className="max-w-xl text-3xl font-bold leading-tight text-[#242424] sm:text-4xl lg:text-[42px]">
               Your Meals,{" "}
-              <span className="text-[#E99512]">Your Schedule.</span>
+              <span className="text-red-600">Your Schedule.</span>
             </h2>
 
             <p className="mt-5 max-w-lg text-base leading-7 text-gray-500">
@@ -97,13 +93,13 @@ const FlexibleSubscription = () => {
                   variants={itemVariants}
                   className="group flex gap-5"
                 >
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#FFF3DF] text-[#E99512] transition-colors duration-300 group-hover:bg-[#E99512] group-hover:text-white">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-red-50 text-red-600 transition-colors duration-300 group-hover:bg-red-600 group-hover:text-white">
                     <Icon size={25} strokeWidth={1.8} />
                   </div>
 
                   <div>
                     <div className="flex items-center gap-3">
-                      <span className="text-xs font-bold tracking-wider text-[#E99512]">
+                      <span className="text-xs font-bold tracking-wider text-red-600">
                         {feature.number}
                       </span>
 
@@ -126,7 +122,7 @@ const FlexibleSubscription = () => {
             <Link
               to="/packages#plans"
               onClick={scrollToPlans}
-              className="group inline-flex items-center gap-3 rounded-full bg-[#E99512] px-7 py-3.5 text-sm font-semibold text-white shadow-md shadow-orange-200/60 transition-all duration-300 hover:bg-[#D98200]"
+              className="group inline-flex items-center gap-3 rounded-full bg-red-600 px-7 py-3.5 text-sm font-semibold text-white shadow-md shadow-red-200/60 transition-all duration-300 hover:bg-red-700"
             >
               Explore Meal Plans
               <ArrowRight
@@ -155,7 +151,7 @@ const FlexibleSubscription = () => {
             <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
 
             <div className="absolute bottom-0 left-0 p-7 sm:p-9">
-              <p className="text-sm font-medium text-orange-200">
+              <p className="text-sm font-medium text-red-100">
                 MEALS MADE AROUND YOU
               </p>
 
@@ -165,13 +161,13 @@ const FlexibleSubscription = () => {
             </div>
           </div>
 
-          {/* Orange Info Panel */}
+          {/* Red Info Panel */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.3 }}
-            className="absolute -bottom-7 right-4 flex items-center gap-4 rounded-2xl bg-[#E99512] px-5 py-4 shadow-xl shadow-orange-200/50 sm:-right-5 sm:px-7"
+            className="absolute -bottom-7 right-4 flex items-center gap-4 rounded-2xl bg-red-600 px-5 py-4 shadow-xl shadow-red-200/50 sm:-right-5 sm:px-7"
           >
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/20 text-white">
               <PauseCircle size={27} />
@@ -187,7 +183,6 @@ const FlexibleSubscription = () => {
             </div>
           </motion.div>
         </motion.div>
-
       </div>
     </section>
   );

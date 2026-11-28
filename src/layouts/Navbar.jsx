@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { NavLink, Link } from "react-router-dom";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import logo from "../assets/logo.png";
@@ -14,24 +14,9 @@ const navLinks = [
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   return (
-    <header
-      className={`fixed top-0 left-0 z-50 w-full transition-colors duration-300 ${
-        isScrolled ? "bg-white" : "bg-transparent"
-      }`}
-    >
+    <header className="fixed top-0 left-0 z-50 w-full bg-white text-red-600">
       <nav className="mx-auto flex w-full items-center justify-between px-5 py-1 sm:px-8 lg:px-14 xl:px-20">
 
         {/* Logo */}
@@ -45,7 +30,6 @@ const Navbar = () => {
 
         {/* Desktop Navigation */}
         <div className="hidden items-center gap-9 lg:flex xl:gap-11">
-
           <div className="flex items-center gap-8 xl:gap-10">
             {navLinks.map((link) => (
               <NavLink
@@ -59,7 +43,7 @@ const Navbar = () => {
                   ${
                     isActive
                       ? "text-[#252525] after:w-full"
-                      : "text-[#408b45] hover:text-[#252525] after:w-0 hover:after:w-full"
+                      : "text-red-600 hover:text-[#252525] after:w-0 hover:after:w-full"
                   }`
                 }
               >
@@ -71,7 +55,7 @@ const Navbar = () => {
           {/* Book Now */}
           <Link
             to="/packages"
-            className="group flex items-center gap-2 rounded-full border border-[#8e8e32] px-6 py-3 text-sm font-semibold text-[#40650b] transition-all duration-300 hover:bg-[#F59E0B] hover:text-white"
+            className="group flex items-center gap-2 rounded-full border border-red-600 px-6 py-3 text-sm font-semibold text-red-600 transition-all duration-300 hover:bg-red-600 hover:text-white"
           >
             Book Now
             <ArrowUpRight
@@ -84,7 +68,7 @@ const Navbar = () => {
         {/* Mobile Menu Button */}
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="rounded-lg p-2 text-[#252525] transition-colors hover:text-[#E99512] lg:hidden"
+          className="rounded-lg p-2 text-[#252525] transition-colors hover:text-red-600 lg:hidden"
           aria-label="Toggle navigation"
         >
           {isOpen ? <X size={27} /> : <Menu size={27} />}
@@ -109,8 +93,8 @@ const Navbar = () => {
               className={({ isActive }) =>
                 `rounded-lg px-4 py-3 text-sm font-semibold transition-colors ${
                   isActive
-                    ? "bg-orange-50 text-[#E99512]"
-                    : "text-[#252525] hover:bg-orange-50 hover:text-[#E99512]"
+                    ? "bg-red-50 text-[#252525]"
+                    : "text-red-600 hover:bg-red-50 hover:text-[#252525]"
                 }`
               }
             >
@@ -121,7 +105,7 @@ const Navbar = () => {
           <Link
             to="/packages"
             onClick={() => setIsOpen(false)}
-            className="mt-3 flex items-center justify-center gap-2 rounded-full border border-[#E99512] py-3 font-semibold text-[#D88708] transition-all hover:bg-[#F59E0B] hover:text-white"
+            className="mt-3 flex items-center justify-center gap-2 rounded-full border border-red-600 py-3 font-semibold text-red-600 transition-all hover:bg-red-600 hover:text-white"
           >
             Book Now
             <ArrowUpRight size={17} />

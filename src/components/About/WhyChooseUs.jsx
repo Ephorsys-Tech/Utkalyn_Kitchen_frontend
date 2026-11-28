@@ -8,7 +8,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 
-import foodHero from "../../assets/food-hero.png";
+import aboutImage from "../../assets/aboutImage.png";
 
 const features = [
   {
@@ -51,26 +51,28 @@ const itemVariants = {
   visible: {
     opacity: 1,
     x: 0,
-    transition: { duration: 0.6, ease: "easeOut" },
+    transition: {
+      duration: 0.6,
+      ease: "easeOut",
+    },
   },
 };
 
 const WhyChooseUs = () => {
   return (
-    <section className="overflow-hidden bg-white px-5 py-20 sm:px-8 lg:px-14 xl:px-20 lg:py-24">
-      <div className="mx-auto grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
-
+    <section className="overflow-hidden bg-white px-5 py-20 sm:px-8 lg:px-14 xl:px-20 lg:py-6">
+      <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
         {/* Left - Image */}
         <motion.div
           initial={{ opacity: 0, x: -35 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
-          className="relative mx-auto w-full max-w-[540px]"
+          className="relative w-full"
         >
-          <div className="relative overflow-hidden rounded-[28px] bg-[#FFF3E2]">
+          <div className="relative overflow-hidden rounded-[28px] bg-red-50">
             <img
-              src={foodHero}
+              src={aboutImage}
               alt="Freshly prepared delicious food"
               className="h-[380px] w-full object-cover sm:h-[470px]"
             />
@@ -78,7 +80,7 @@ const WhyChooseUs = () => {
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
 
             <div className="absolute bottom-7 left-7 right-7 text-white">
-              <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-orange-200">
+              <p className="mb-2 text-sm font-semibold uppercase tracking-[0.2em] text-red-200">
                 Freshness in every bite
               </p>
 
@@ -89,7 +91,7 @@ const WhyChooseUs = () => {
           </div>
 
           {/* Small accent */}
-          <div className="absolute -bottom-4 -right-4 -z-10 h-32 w-32 rounded-br-[35px] rounded-tl-[35px] bg-[#FCE9C9]" />
+          <div className="absolute -bottom-4 -right-4 -z-10 h-32 w-32 rounded-br-[35px] rounded-tl-[35px] bg-red-100" />
         </motion.div>
 
         {/* Right - Content */}
@@ -101,13 +103,11 @@ const WhyChooseUs = () => {
             transition={{ duration: 0.7 }}
             className="mb-10"
           >
-            <p className="mb-4 text-sm font-bold uppercase tracking-[0.22em] text-[#E99512]">
-              The Difference We Make
-            </p>
+            
 
             <h2 className="text-3xl font-bold leading-tight tracking-tight text-[#242424] sm:text-4xl lg:text-[46px]">
               Why Choose{" "}
-              <span className="text-[#E99512]">Us?</span>
+              <span className="text-red-600">Us?</span>
             </h2>
 
             <p className="mt-5 max-w-xl text-base leading-8 text-gray-500 sm:text-lg">
@@ -124,7 +124,7 @@ const WhyChooseUs = () => {
             viewport={{ once: true, amount: 0.2 }}
             className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2"
           >
-            {features.map((feature, index) => {
+            {features.map((feature) => {
               const Icon = feature.icon;
 
               return (
@@ -133,15 +133,16 @@ const WhyChooseUs = () => {
                   variants={itemVariants}
                   className="group"
                 >
-                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#FFF3E2] text-[#E99512] transition-all duration-300 group-hover:bg-[#E99512] group-hover:text-white">
+                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-red-50 text-red-600 transition-all duration-300 group-hover:bg-red-600 group-hover:text-white">
                     <Icon size={23} strokeWidth={1.8} />
                   </div>
 
                   <h3 className="mb-2 flex items-center gap-2 text-lg font-bold text-[#242424]">
                     {feature.title}
+
                     <ArrowUpRight
                       size={16}
-                      className="shrink-0 text-[#E99512] opacity-0 transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:opacity-100"
+                      className="shrink-0 text-red-600 opacity-0 transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:opacity-100"
                     />
                   </h3>
 

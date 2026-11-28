@@ -1,4 +1,3 @@
-
 import { motion } from "framer-motion";
 import {
   ClipboardList,
@@ -44,7 +43,6 @@ const SubscriptionSteps = () => {
   return (
     <section className="overflow-hidden bg-[#FAF7F0] px-5 py-20 sm:px-8 sm:py-8 lg:px-14 xl:px-20">
       <div className="mx-auto">
-
         {/* Heading */}
         <motion.div
           initial={{ opacity: 0, y: 25 }}
@@ -53,11 +51,9 @@ const SubscriptionSteps = () => {
           transition={{ duration: 0.6 }}
           className="mx-auto mb-14 max-w-3xl text-center"
         >
-         
-
           <h2 className="mt-5 text-3xl font-extrabold leading-tight text-[#242424] sm:text-4xl lg:text-5xl">
             From Plan to Plate,
-            <span className="text-[#F59E0B]"> Made Easy.</span>
+            <span className="text-red-600"> Made Easy.</span>
           </h2>
 
           <p className="mt-4 text-base leading-7 text-gray-500 sm:text-lg">
@@ -68,9 +64,8 @@ const SubscriptionSteps = () => {
 
         {/* Steps */}
         <div className="relative grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-7">
-
           {/* Connecting Line */}
-          <div className="absolute left-[12%] right-[12%] top-9 hidden h-[2px] bg-orange-200 lg:block" />
+          <div className="absolute left-[12%] right-[12%] top-9 hidden h-[2px] bg-red-200 lg:block" />
 
           {steps.map((step, index) => {
             const Icon = step.icon;
@@ -88,15 +83,15 @@ const SubscriptionSteps = () => {
                 className="relative z-10 flex flex-col items-center text-center"
               >
                 {/* Icon */}
-                <div className="relative flex h-[74px] w-[74px] items-center justify-center rounded-2xl border border-orange-200 bg-white text-[#E99512] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:bg-[#F59E0B] hover:text-white">
+                <div className="relative flex h-[74px] w-[74px] items-center justify-center rounded-2xl border border-red-200 bg-white text-red-600 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:bg-red-600 hover:text-white">
                   <Icon size={29} strokeWidth={1.8} />
 
-                  <span className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-[#F59E0B] text-xs font-bold text-white ring-4 ring-[#FAF7F0]">
+                  <span className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full bg-red-600 text-xs font-bold text-white ring-4 ring-[#FAF7F0]">
                     {index + 1}
                   </span>
                 </div>
 
-                <span className="mt-6 text-xs font-bold tracking-[0.2em] text-[#D98200]">
+                <span className="mt-6 text-xs font-bold tracking-[0.2em] text-red-700">
                   STEP {step.number}
                 </span>
 
@@ -126,7 +121,7 @@ const SubscriptionSteps = () => {
 
           <Link
             to="/menu"
-            className="group inline-flex items-center gap-3 rounded-full bg-[#F59E0B] px-7 py-3.5 text-sm font-semibold text-white shadow-md shadow-orange-200/60 transition-all duration-300 hover:bg-[#D98200]"
+            className="group inline-flex items-center gap-3 rounded-full bg-red-600 px-7 py-3.5 text-sm font-semibold text-white shadow-md shadow-red-200/60 transition-all duration-300 hover:bg-red-700"
           >
             Get Started
             <ArrowRight
@@ -135,7 +130,6 @@ const SubscriptionSteps = () => {
             />
           </Link>
         </motion.div>
-
       </div>
     </section>
   );

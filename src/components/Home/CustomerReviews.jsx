@@ -1,4 +1,3 @@
-
 import { useRef } from "react";
 import { motion } from "framer-motion";
 import { Star, Quote, ChevronLeft, ChevronRight } from "lucide-react";
@@ -84,13 +83,13 @@ const CustomerReviews = () => {
         transition={{ duration: 0.6 }}
         className="mb-12 text-center"
       >
-        <span className="text-sm font-bold uppercase tracking-[3px] text-[#F59E0B]">
+        <span className="text-sm font-bold uppercase tracking-[3px] text-red-600">
           Customer Reviews
         </span>
 
         <h2 className="mt-3 text-3xl font-extrabold text-[#242424] sm:text-4xl lg:text-5xl">
           What Our Customers{" "}
-          <span className="text-[#F59E0B]">Say</span>
+          <span className="text-red-600">Say</span>
         </h2>
 
         <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-gray-500 sm:text-base">
@@ -117,12 +116,12 @@ const CustomerReviews = () => {
                 duration: 0.6,
                 delay: (index % 3) * 0.12,
               }}
-              className="review-card group flex min-h-[260px] w-full shrink-0 snap-start flex-col justify-between rounded-2xl border border-orange-100 bg-[#FFF9EF] p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#F59E0B]/50 hover:shadow-lg hover:shadow-orange-100/70 sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]"
+              className="review-card group flex min-h-[260px] w-full shrink-0 snap-start flex-col justify-between rounded-2xl border border-red-100 bg-red-50 p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-red-600/50 hover:shadow-lg hover:shadow-red-100/70 sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]"
             >
               {/* Quote and Rating */}
               <div>
                 <div className="flex items-center justify-between">
-                  <div className="flex gap-1 text-[#F59E0B]">
+                  <div className="flex gap-1 text-red-600">
                     {[...Array(5)].map((_, starIndex) => (
                       <Star
                         key={starIndex}
@@ -135,7 +134,7 @@ const CustomerReviews = () => {
 
                   <Quote
                     size={30}
-                    className="text-[#F59E0B]/40 transition-transform duration-300 group-hover:rotate-12"
+                    className="text-red-600/40 transition-transform duration-300 group-hover:rotate-12"
                   />
                 </div>
 
@@ -146,8 +145,8 @@ const CustomerReviews = () => {
               </div>
 
               {/* Customer Details */}
-              <div className="mt-7 flex items-center gap-3 border-t border-orange-100 pt-5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-white bg-[#F59E0B] text-lg font-bold text-white shadow-sm">
+              <div className="mt-7 flex items-center gap-3 border-t border-red-100 pt-5">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-white bg-red-600 text-lg font-bold text-white shadow-sm">
                   {review.initial}
                 </div>
 
@@ -161,7 +160,7 @@ const CustomerReviews = () => {
                   </p>
                 </div>
 
-                <div className="ml-auto text-xs font-bold text-[#E99512]">
+                <div className="ml-auto text-xs font-bold text-red-600">
                   0{review.id}
                 </div>
               </div>
@@ -175,7 +174,7 @@ const CustomerReviews = () => {
             type="button"
             onClick={() => slide(-1)}
             aria-label="Previous reviews"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-orange-200 bg-white text-[#E99512] transition-all duration-300 hover:border-[#F59E0B] hover:bg-[#F59E0B] hover:text-white"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-red-200 bg-white text-red-600 transition-all duration-300 hover:border-red-600 hover:bg-red-600 hover:text-white"
           >
             <ChevronLeft size={21} />
           </button>
@@ -184,7 +183,7 @@ const CustomerReviews = () => {
             type="button"
             onClick={() => slide(1)}
             aria-label="Next reviews"
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F59E0B] text-white shadow-md shadow-orange-200 transition-all duration-300 hover:bg-[#E99512] hover:shadow-lg"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-red-600 text-white shadow-md shadow-red-200 transition-all duration-300 hover:bg-red-700 hover:shadow-lg"
           >
             <ChevronRight size={21} />
           </button>
@@ -196,7 +195,7 @@ const CustomerReviews = () => {
       <div className="mt-9 text-center">
         <p className="text-sm text-gray-500">
           Made fresh for you, loved by everyone.
-          <span className="ml-1 font-bold text-[#E99512]">
+          <span className="ml-1 font-bold text-red-600">
             Every single day!
           </span>
         </p>

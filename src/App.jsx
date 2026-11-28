@@ -1,8 +1,12 @@
+import ScrollToTop from "./components/ScrollToTop"
 import AppRoutes from "./routes"
 
 const App = () => {
   return (
-    <AppRoutes />
+    <>
+      <ScrollToTop />
+      <AppRoutes />
+    </>
   )
 }
 

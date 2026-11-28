@@ -1,4 +1,3 @@
-
 import { motion } from "framer-motion";
 import { Search, X } from "lucide-react";
 
@@ -10,7 +9,7 @@ const MenuHero = ({ search, setSearch }) => {
   };
 
   return (
-    <section className="relative overflow-hidden bg-[#fb9700] px-5 pb-4 pt-16 sm:px-8 sm:pb-6 lg:px-14 xl:px-20">
+    <section className="relative overflow-hidden bg-red-600 px-5 pb-4 pt-22 sm:px-8 sm:pb-6 lg:px-14 xl:px-20">
 
       {/* Subtle background detail */}
       <div className="pointer-events-none absolute -right-24 -top-36 h-[380px] w-[380px] rounded-full border border-white/10" />
@@ -23,7 +22,7 @@ const MenuHero = ({ search, setSearch }) => {
           transition={{ duration: 0.6 }}
         >
           {/* Small Label */}
-          <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#FFE0A8]">
+          <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-red-100">
             OUR MENU
           </span>
 
@@ -65,7 +64,7 @@ const MenuHero = ({ search, setSearch }) => {
           {search && (
             <button
               onClick={() => setSearch("")}
-              className="shrink-0 rounded-full p-1.5 text-gray-400 hover:bg-orange-50 hover:text-orange-600"
+              className="shrink-0 rounded-full p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
               aria-label="Clear search"
             >
               <X size={15} />
@@ -74,7 +73,7 @@ const MenuHero = ({ search, setSearch }) => {
 
           <button
             onClick={handleSearch}
-            className="shrink-0 rounded-full bg-[#F59E0B] px-5 py-2.5 text-xs font-bold text-white transition-colors duration-300 hover:bg-[#E58A00] sm:px-6 sm:text-sm"
+            className="shrink-0 rounded-full bg-red-600 px-5 py-2.5 text-xs font-bold text-white transition-colors duration-300 hover:bg-red-700 sm:px-6 sm:text-sm"
           >
             Search
           </button>

@@ -1,4 +1,3 @@
-
 import { motion } from "framer-motion";
 import {
   ShoppingBag,
@@ -45,7 +44,7 @@ const cardVariants = {
 
 const HowItWorks = () => {
   return (
-    <section className="relative overflow-hidden  bg-[#FF9F0A] px-5 py-20 sm:px-8 lg:px-14 xl:px-20 lg:py-7">
+    <section className="relative overflow-hidden bg-red-600 px-5 py-20 sm:px-8 lg:px-14 xl:px-20 lg:py-7">
 
       <div className="mx-auto">
 
@@ -61,7 +60,7 @@ const HowItWorks = () => {
             Simple & Convenient
           </p>
 
-          <h2 className="text-3xl font-bold leading-tight tracking-tight text-[#242424] sm:text-4xl lg:text-[46px]">
+          <h2 className="text-3xl font-bold leading-tight tracking-tight text-black sm:text-4xl lg:text-[46px]">
             Good Food, Just Three{" "}
             <span className="text-[#f7f6f6]">Steps Away</span>
           </h2>
@@ -75,7 +74,7 @@ const HowItWorks = () => {
         <div className="relative">
 
           {/* Connecting Line - Desktop */}
-          <div className="absolute left-[16.66%] right-[16.66%] top-[43px] hidden h-px bg-orange-200 md:block" />
+          <div className="absolute left-[16.66%] right-[16.66%] top-[43px] hidden h-px bg-red-200 md:block" />
 
           <motion.div
             initial="hidden"
@@ -94,23 +93,23 @@ const HowItWorks = () => {
                   className="group relative"
                 >
                   {/* Icon */}
-                  <div className="relative z-10 mx-auto mb-8 flex h-[86px] w-[86px] items-center justify-center rounded-full border-[6px] border-[#FAF7F0] bg-[#9e6508] text-white shadow-lg shadow-orange-200/50 transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-xl group-hover:shadow-orange-200/70">
+                  <div className="relative z-10 mx-auto mb-8 flex h-[86px] w-[86px] items-center justify-center rounded-full border-[6px] border-[#FAF7F0] bg-red-700 text-white shadow-lg shadow-red-200/50 transition-all duration-500 group-hover:-translate-y-2 group-hover:shadow-xl group-hover:shadow-red-200/70">
                     <Icon size={32} strokeWidth={1.7} />
                   </div>
 
                   {/* Card */}
-                  <div className="relative  min-h-[250px] rounded-2xl border border-[#F0E8DA] bg-white px-7 pb-8 pt-8 text-center shadow-[0_8px_30px_rgba(75,50,20,0.04)] transition-all duration-500 group-hover:-translate-y-2 group-hover:border-orange-200 group-hover:shadow-[0_18px_40px_rgba(75,50,20,0.09)] sm:px-8">
+                  <div className="relative min-h-[250px] rounded-2xl border border-[#F0E8DA] bg-white px-7 pb-8 pt-8 text-center shadow-[0_8px_30px_rgba(75,50,20,0.04)] transition-all duration-500 group-hover:-translate-y-2 group-hover:border-red-200 group-hover:shadow-[0_18px_40px_rgba(75,50,20,0.09)] sm:px-8">
 
                     {/* Step Number */}
-                    <div className="absolute right-6 top-5 text-4xl font-extrabold text-[#F8F1E5] transition-colors duration-300 group-hover:text-orange-100">
+                    <div className="absolute right-6 top-5 text-4xl font-extrabold text-[#F8F1E5] transition-colors duration-300 group-hover:text-red-100">
                       {step.number}
                     </div>
 
-                    <p className="mb-4 text-xs font-bold tracking-[0.18em] text-[#E99512]">
+                    <p className="mb-4 text-xs font-bold tracking-[0.18em] text-red-600">
                       {step.label}
                     </p>
 
-                    <h3 className="mb-4 text-xl font-bold text-[#242424] transition-colors duration-300 group-hover:text-[#D8890B]">
+                    <h3 className="mb-4 text-xl font-bold text-[#242424] transition-colors duration-300 group-hover:text-red-700">
                       {step.title}
                     </h3>
 
@@ -120,7 +119,7 @@ const HowItWorks = () => {
 
                     {/* Bottom Indicator */}
                     <div className="mt-7 flex justify-center">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FFF5E5] text-[#E99512] transition-all duration-300 group-hover:bg-[#E99512] group-hover:text-white">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-50 text-red-600 transition-all duration-300 group-hover:bg-red-600 group-hover:text-white">
                         <ArrowUpRight size={17} />
                       </div>
                     </div>

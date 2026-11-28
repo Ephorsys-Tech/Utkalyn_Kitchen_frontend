@@ -1,6 +1,11 @@
-
 import { Link } from "react-router-dom";
-import { ArrowRight, Check, CalendarDays, CalendarRange, CalendarCheck } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  CalendarDays,
+  CalendarRange,
+  CalendarCheck,
+} from "lucide-react";
 import { motion } from "framer-motion";
 
 const plans = [
@@ -77,7 +82,7 @@ const MealPlans = () => {
         >
           <h2 className="mt-5 text-3xl font-extrabold leading-tight text-[#242424] sm:text-4xl lg:text-5xl">
             Fresh Meals,
-            <span className="text-[#F59E0B]"> Your Way</span>
+            <span className="text-red-600"> Your Way</span>
           </h2>
         </motion.div>
 
@@ -96,12 +101,12 @@ const MealPlans = () => {
                 whileHover={{ y: -7 }}
                 className={`relative flex flex-col overflow-hidden rounded-3xl border p-7 transition-shadow duration-300 sm:p-8 ${
                   plan.popular
-                    ? "border-[#F59E0B] bg-[#FFF9ED] shadow-xl shadow-orange-100/70"
-                    : "border-orange-100 bg-white shadow-md shadow-gray-100 hover:shadow-xl"
+                    ? "border-red-600 bg-[#FFF9ED] shadow-xl shadow-red-100/70"
+                    : "border-red-100 bg-white shadow-md shadow-gray-100 hover:shadow-xl"
                 }`}
               >
                 {plan.popular && (
-                  <div className="absolute right-0 top-0 rounded-bl-2xl bg-[#F59E0B] px-5 py-2 text-xs font-bold uppercase tracking-wider text-white">
+                  <div className="absolute right-0 top-0 rounded-bl-2xl bg-red-600 px-5 py-2 text-xs font-bold uppercase tracking-wider text-white">
                     Most Popular
                   </div>
                 )}
@@ -110,8 +115,8 @@ const MealPlans = () => {
                 <div
                   className={`mb-3 flex h-14 w-14 items-center justify-center rounded-2xl ${
                     plan.popular
-                      ? "bg-[#F59E0B] text-white"
-                      : "bg-orange-50 text-[#E99512]"
+                      ? "bg-red-600 text-white"
+                      : "bg-red-50 text-red-600"
                   }`}
                 >
                   <Icon size={27} strokeWidth={1.8} />
@@ -121,7 +126,7 @@ const MealPlans = () => {
                   {plan.name}
                 </h3>
 
-                <p className="mt-2 text-sm font-semibold text-[#D98200]">
+                <p className="mt-2 text-sm font-semibold text-red-700">
                   {plan.subtitle}
                 </p>
 
@@ -139,7 +144,7 @@ const MealPlans = () => {
                   </span>
                 </div>
 
-                <div className="my-3 border-t border-dashed border-orange-200" />
+                <div className="my-3 border-t border-dashed border-red-200" />
 
                 <p className="mb-5 text-sm font-bold text-[#242424]">
                   What's included
@@ -151,7 +156,7 @@ const MealPlans = () => {
                       key={feature}
                       className="flex items-start gap-3 text-sm text-gray-600"
                     >
-                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-orange-100 text-[#D98200]">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-700">
                         <Check size={13} strokeWidth={3} />
                       </span>
                       {feature}
@@ -163,8 +168,8 @@ const MealPlans = () => {
                   to="/menu"
                   className={`group mt-9 flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-bold transition-all duration-300 ${
                     plan.popular
-                      ? "bg-[#F59E0B] text-white shadow-md shadow-orange-200 hover:bg-[#E58A00]"
-                      : "border border-[#F59E0B] text-[#C77B00] hover:bg-[#F59E0B] hover:text-white"
+                      ? "bg-red-600 text-white shadow-md shadow-red-200 hover:bg-red-700"
+                      : "border border-red-600 text-red-700 hover:bg-red-600 hover:text-white"
                   }`}
                 >
                   {plan.button}

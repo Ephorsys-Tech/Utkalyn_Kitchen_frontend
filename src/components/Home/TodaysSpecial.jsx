@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
@@ -45,13 +44,13 @@ const TodaysSpecial = () => {
       {/* Section Heading */}
       <div className="mb-16 text-center">
 
-        <span className="text-sm font-bold uppercase tracking-[3px] text-[#F59E0B]">
+        <span className="text-sm font-bold uppercase tracking-[3px] text-red-600">
           Today's Special
         </span>
 
         <h2 className="mt-3 text-3xl font-extrabold text-[#242424] sm:text-4xl lg:text-5xl">
           Freshly Prepared,{" "}
-          <span className="text-[#F59E0B]">
+          <span className="text-red-600">
             Just for You
           </span>
         </h2>
@@ -80,10 +79,10 @@ const TodaysSpecial = () => {
           >
 
             {/* Food Card */}
-            <div className="relative min-h-[175px] rounded-2xl bg-[#FF9F0A] pb-5 pl-12 pr-4 pt-5 shadow-md shadow-gray-500/60 transition-all duration-300 group-hover:-translate-y-2 group-hover:shadow-xl group-hover:shadow-orange-500/50">
+            <div className="relative min-h-[175px] rounded-2xl bg-red-600 pb-5 pl-12 pr-4 pt-5 shadow-md shadow-gray-500/50 transition-all duration-300 group-hover:-translate-y-2 group-hover:shadow-xl group-hover:shadow-red-500/50">
 
               {/* Food Image */}
-              <div className="absolute -left-5 -top-8 h-[132px] w-[132px] overflow-hidden rounded-full border-[5px] border-white bg-orange-100 shadow-lg">
+              <div className="absolute -left-5 -top-8 h-[132px] w-[132px] overflow-hidden rounded-full border-[5px] border-white bg-red-100 shadow-lg">
 
                 <img
                   src={food.image}
@@ -95,7 +94,7 @@ const TodaysSpecial = () => {
 
               {/* Price */}
               <div className="flex justify-end">
-                <span className="text-lg font-extrabold text-[#0a6839]">
+                <span className="text-lg font-extrabold text-black">
                   ₹ {food.price}
                 </span>
               </div>
@@ -148,7 +147,7 @@ const TodaysSpecial = () => {
 
         <Link
           to="/menu"
-          className="group inline-flex items-center gap-2 rounded-full bg-[#0a6839] px-8 py-3.5 text-sm font-bold text-white shadow-md shadow-orange-200 transition-all duration-300 hover:-translate-y-1 hover:bg-[#E99512] hover:shadow-lg"
+          className="group inline-flex items-center gap-2 rounded-full bg-black px-8 py-3.5 text-sm font-bold text-white shadow-md shadow-red-200 transition-all duration-300 hover:-translate-y-1 hover:bg-red-600 hover:shadow-lg"
         >
           Explore Full Menu
 

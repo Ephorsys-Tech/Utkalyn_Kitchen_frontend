@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
@@ -19,9 +18,9 @@ const HeroSection = () => {
   return (
     <section className="relative isolate min-h-[100svh] overflow-hidden bg-white lg:h-[100svh] lg:min-h-[580px]">
 
-      {/* Top Right Orange Background Shape */}
+      {/* Top Right Red Background Shape */}
       <div
-        className="absolute right-0 top-0 h-[82%] w-[57%] bg-[#FF9F0A]"
+        className="absolute right-0 top-0 h-[82%] w-[57%] bg-red-600"
         style={{
           clipPath: "ellipse(100% 100% at 100% 0%)",
         }}
@@ -51,7 +50,7 @@ const HeroSection = () => {
             <br />
             Delivered Hot &
             <br />
-            <span className="text-[#F59E0B]">Fresh</span>
+            <span className="text-red-600">Fresh</span>
           </motion.h1>
 
           {/* Description */}
@@ -72,7 +71,7 @@ const HeroSection = () => {
 
             <Link
               to="/packages"
-              className="group inline-flex items-center gap-2 rounded-full bg-[#F59E0B] px-6 py-3 text-xs font-bold text-white shadow-lg shadow-orange-200/60 transition-all duration-300 hover:-translate-y-1 hover:bg-[#E99512] hover:shadow-orange-300 sm:gap-3 sm:px-8 sm:py-3.5 sm:text-sm"
+              className="group inline-flex items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-xs font-bold text-white shadow-lg shadow-red-200/60 transition-all duration-300 hover:-translate-y-1 hover:bg-[#B91C1C] hover:shadow-red-300 sm:gap-3 sm:px-8 sm:py-3.5 sm:text-sm"
             >
               Order Now
 
@@ -84,7 +83,7 @@ const HeroSection = () => {
 
             <Link
               to="/menu"
-              className="group inline-flex items-center gap-2 text-xs font-semibold text-[#242424] transition-colors duration-300 hover:text-[#E99512] sm:text-sm"
+              className="group inline-flex items-center gap-2 text-xs font-semibold text-[#242424] transition-colors duration-300 hover:text-[#B91C1C] sm:text-sm"
             >
               Explore Menu
 
@@ -131,7 +130,7 @@ const HeroSection = () => {
             className="pointer-events-none absolute left-1/2 top-1/2 z-0 aspect-square w-[85%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/40"
           >
             <div className="absolute left-[15%] top-[12%] h-2.5 w-2.5 rounded-full bg-white/80 shadow-sm" />
-            <div className="absolute bottom-[14%] right-[12%] h-2 w-2 rounded-full bg-[#F59E0B]/70" />
+            <div className="absolute bottom-[14%] right-[12%] h-2 w-2 rounded-full bg-[#DC2626]/70" />
           </motion.div>
 
           {/* Subtle Animated Inner Ring */}
