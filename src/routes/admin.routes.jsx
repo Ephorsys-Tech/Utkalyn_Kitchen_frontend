@@ -1,14 +1,21 @@
-import { Route } from "react-router-dom";
-import AdminLayout from "../layouts/AdminLayout";
+import { Route } from 'react-router-dom'
+import AdminLogin from '../admin/pages/AdminLogin'
+import AdminLayout from '../layouts/AdminLayout'
+import AdminDashboard from '../admin/pages/AdminDashboard'
+import ProtectedRoute from './protected.routes'
 
-const PublicRoute = (
-  <Route path="/admin" >
+const AdminRoutes = (
+  <Route path='/admin'>
+    {/* Public Route */}
+    <Route index element={<AdminLogin />} />
+    {/* Protected Routes */}
+    <Route element={<ProtectedRoute />}>
       <Route element={<AdminLayout />}>
-           {/* <Route path="/" element={} />
-           <Route path="/menu" element={} />
-           <Route path="/about" element={} /> */}
+        {/* Dashboard */}
+        <Route path='dashboard' element={<AdminDashboard />} />
       </Route>
+    </Route>
   </Route>
-);
+)
 
-export default PublicRoute;
+export default AdminRoutes
