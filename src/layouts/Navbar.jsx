@@ -67,7 +67,7 @@ const Navbar = () => {
         <div className='flex items-center justify-self-end gap-2 sm:gap-3'>
           {/* Login / Register */}
           <Link
-            to='/login'
+            to='/customer'
             className='flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-[#252525] transition-colors hover:bg-red-50 hover:text-red-600 sm:px-4 sm:text-sm'
           >
             <User size={17} />
