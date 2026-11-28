@@ -1,119 +1,105 @@
-
-import { useState } from "react";
-import { NavLink, Link } from "react-router-dom";
-import { Menu, X, ArrowUpRight } from "lucide-react";
-import logo from "../assets/logo.png";
+import { useEffect, useState } from 'react'
+import { NavLink, Link } from 'react-router-dom'
+import { ShoppingBag, User, UtensilsCrossed } from 'lucide-react'
+import logo from '../assets/logo.png'
 
 const navLinks = [
-  { name: "Home", path: "/" },
-  { name: "Menu", path: "/menu" },
-  { name: "Packages", path: "/packages" },
-  { name: "About Us", path: "/about" },
-  { name: "Contact Us", path: "/contact" },
-];
+  { name: 'Home', path: '/' },
+  { name: 'Menu', path: '/menu' },
+  { name: 'Packages', path: '/packages' },
+  { name: 'About Us', path: '/about' },
+  { name: 'Contact Us', path: '/contact' }
+]
 
 const Navbar = () => {
-  const [isOpen, setIsOpen] = useState(false);
+  // Scroll hone par navbar ka shadow/blur change hoga
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   return (
-    <header className="fixed top-0 left-0 z-50 w-full bg-white text-red-600">
-      <nav className="mx-auto flex w-full items-center justify-between px-5 py-1 sm:px-8 lg:px-14 xl:px-20">
+    <header
+      className={`fixed top-0 left-0 z-50 w-full transition-all duration-300 ${
+        scrolled
+          ? 'bg-white/90 shadow-[0_8px_30px_rgba(220,38,38,0.12)] backdrop-blur-md'
+          : 'bg-white'
+      }`}
+    >
+      {/* Top food-colour strip */}
+      <div className='h-1 w-full bg-gradient-to-r from-red-600 via-amber-400 to-red-600' />
 
-        {/* Logo */}
-        <Link to="/" className="shrink-0">
+      <nav className='mx-auto flex w-full items-center justify-between px-4 py-1.5 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-14 xl:px-20'>
+        {/* ===== LEFT: Logo ===== */}
+        <Link to='/' className='flex shrink-0 items-center justify-self-start'>
           <img
             src={logo}
-            alt="Food Logo"
-            className="h-16 w-auto object-contain"
+            alt='Food Logo'
+            className='h-12 w-auto object-contain sm:h-14 lg:h-16'
           />
         </Link>
 
-        {/* Desktop Navigation */}
-        <div className="hidden items-center gap-9 lg:flex xl:gap-11">
-          <div className="flex items-center gap-8 xl:gap-10">
-            {navLinks.map((link) => (
-              <NavLink
-                key={link.name}
-                to={link.path}
-                end={link.path === "/"}
-                className={({ isActive }) =>
-                  `relative py-2 text-[14px] font-semibold tracking-wide transition-colors duration-300
-                  after:absolute after:bottom-0 after:left-0 after:h-[2px] after:bg-[#252525]
-                  after:transition-all after:duration-300
-                  ${
-                    isActive
-                      ? "text-[#252525] after:w-full"
-                      : "text-red-600 hover:text-[#252525] after:w-0 hover:after:w-full"
-                  }`
-                }
-              >
-                {link.name}
-              </NavLink>
-            ))}
-          </div>
-
-          {/* Book Now */}
-          <Link
-            to="/packages"
-            className="group flex items-center gap-2 rounded-full border border-red-600 px-6 py-3 text-sm font-semibold text-red-600 transition-all duration-300 hover:bg-red-600 hover:text-white"
-          >
-            Book Now
-            <ArrowUpRight
-              size={16}
-              className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            />
-          </Link>
-        </div>
-
-        {/* Mobile Menu Button */}
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="rounded-lg p-2 text-[#252525] transition-colors hover:text-red-600 lg:hidden"
-          aria-label="Toggle navigation"
-        >
-          {isOpen ? <X size={27} /> : <Menu size={27} />}
-        </button>
-      </nav>
-
-      {/* Mobile Navigation */}
-      <div
-        className={`absolute left-0 top-full w-full overflow-hidden bg-white shadow-lg transition-all duration-300 lg:hidden ${
-          isOpen
-            ? "visible max-h-[450px] opacity-100"
-            : "invisible max-h-0 opacity-0"
-        }`}
-      >
-        <div className="flex flex-col gap-1 px-6 py-5">
-          {navLinks.map((link) => (
+        {/* ===== CENTER: Menus (Desktop) ===== */}
+        <div className='hidden items-center gap-1 rounded-full bg-red-50 p-1.5 ring-1 ring-red-100 lg:flex'>
+          {navLinks.map(link => (
             <NavLink
               key={link.name}
               to={link.path}
-              end={link.path === "/"}
-              onClick={() => setIsOpen(false)}
+              end={link.path === '/'}
               className={({ isActive }) =>
-                `rounded-lg px-4 py-3 text-sm font-semibold transition-colors ${
+                `rounded-full px-5 py-2 text-sm font-semibold tracking-wide transition-all duration-300 ${
                   isActive
-                    ? "bg-red-50 text-[#252525]"
-                    : "text-red-600 hover:bg-red-50 hover:text-[#252525]"
+                    ? 'bg-red-600 text-white shadow-md shadow-red-600/30'
+                    : 'text-[#252525] hover:bg-white hover:text-red-600'
                 }`
               }
             >
               {link.name}
             </NavLink>
           ))}
+        </div>
 
+        {/* ===== RIGHT: Login/Register + Book Now ===== */}
+        <div className='flex items-center justify-self-end gap-2 sm:gap-3'>
+          {/* Login / Register */}
           <Link
-            to="/packages"
-            onClick={() => setIsOpen(false)}
-            className="mt-3 flex items-center justify-center gap-2 rounded-full border border-red-600 py-3 font-semibold text-red-600 transition-all hover:bg-red-600 hover:text-white"
+            to='/customer'
+            className='flex items-center gap-1.5 rounded-full px-3 py-2 text-xs font-semibold text-[#252525] transition-colors hover:bg-red-50 hover:text-red-600 sm:px-4 sm:text-sm'
           >
+            <User size={17} />
+            <span>
+              Login<span className='hidden sm:inline'> / Register</span>
+            </span>
+          </Link>
+
+          {/* Desktop: Book Now */}
+          <Link
+            to='/packages'
+            className='group hidden items-center gap-2 rounded-full bg-gradient-to-r from-red-600 to-orange-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-red-600/30 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-red-600/40 lg:flex'
+          >
+            <UtensilsCrossed
+              size={17}
+              className='transition-transform duration-300 group-hover:rotate-12'
+            />
             Book Now
-            <ArrowUpRight size={17} />
+          </Link>
+
+          {/* Mobile: Order Now */}
+          <Link
+            to='/menu'
+            className='flex items-center gap-1.5 rounded-full bg-gradient-to-r from-red-600 to-orange-500 px-4 py-2 text-xs font-bold text-white shadow-md shadow-red-600/30 transition-transform active:scale-95 sm:text-sm lg:hidden'
+          >
+            <ShoppingBag size={16} />
+            Order Now
           </Link>
         </div>
-      </div>
+      </nav>
     </header>
-  );
-};
+  )
+}
 
-export default Navbar;
+export default Navbar
