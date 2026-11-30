@@ -13,7 +13,7 @@ const mobileLinks = [
   { name: "Packages", path: "/packages", icon: CalendarDays },
   { name: "Menu", path: "/menu", icon: Utensils, center: true },
   { name: "About", path: "/about", icon: Info },
-  { name: "Profile", path: "/profile", icon: UserRound },
+  { name: "Profile", path: "/customer/dashboard", icon: UserRound },
 ];
 
 const MobileBottomNav = () => {

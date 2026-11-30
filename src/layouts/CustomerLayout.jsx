@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router-dom'
 import Footer from './Footer'
 import Navbar from './Navbar'
+import MobileBottomNav from '../components/MobileBottomNav'
 
 const CustomerLayout = () => {
   return (
@@ -11,6 +12,7 @@ const CustomerLayout = () => {
           <Outlet />
         </main>
         <Footer />
+         <MobileBottomNav/>
       </div>
     </div>
   )
