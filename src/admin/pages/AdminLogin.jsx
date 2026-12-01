@@ -1,93 +1,143 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { useDispatch, useSelector } from 'react-redux'
+
 import { Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react'
+
+import { loginAdmin } from '../../redux/features/auth/authThunk'
 
 const inputBase =
   'w-full rounded-xl border bg-white py-3 pl-11 pr-4 text-sm text-[#252525] outline-none transition-all placeholder:text-gray-400 focus:ring-2'
+
 const inputOk = 'border-gray-200 focus:border-red-500 focus:ring-red-100'
+
 const inputErr = 'border-red-500 focus:border-red-500 focus:ring-red-100'
 
 const AdminLogin = () => {
-  const [form, setForm] = useState({ email: '', password: '', remember: false })
+  const dispatch = useDispatch()
+  const navigate = useNavigate()
+
+  const { loading, error } = useSelector(state => state.auth)
+
+  const [form, setForm] = useState({
+    email: '',
+    password: '',
+    remember: false
+  })
+
   const [errors, setErrors] = useState({})
-  const [serverError, setServerError] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
+
+  // =========================================
+  // HANDLE INPUT CHANGE
+  // =========================================
 
   const handleChange = e => {
     const { name, value, type, checked } = e.target
+
     setForm(prev => ({
       ...prev,
       [name]: type === 'checkbox' ? checked : value
     }))
-    if (errors[name]) setErrors(prev => ({ ...prev, [name]: '' }))
-    if (serverError) setServerError('')
+
+    if (errors[name]) {
+      setErrors(prev => ({
+        ...prev,
+        [name]: ''
+      }))
+    }
   }
+
+  // =========================================
+  // VALIDATION
+  // =========================================
 
   const validate = () => {
-    const e = {}
-    if (!/^\S+@\S+\.\S+$/.test(form.email.trim()))
-      e.email = 'Enter a valid admin email'
-    if (!form.password) e.password = 'Password is required'
-    return e
+    const validationErrors = {}
+
+    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) {
+      validationErrors.email = 'Enter a valid admin email'
+    }
+
+    if (!form.password) {
+      validationErrors.password = 'Password is required'
+    }
+
+    return validationErrors
   }
 
-  const handleSubmit = async ev => {
-    ev.preventDefault()
-    const e = validate()
-    setErrors(e)
-    if (Object.keys(e).length) return
+  // =========================================
+  // LOGIN SUBMIT
+  // =========================================
 
-    setSubmitting(true)
-    setServerError('')
+  const handleSubmit = async e => {
+    e.preventDefault()
+
+    const validationErrors = validate()
+
+    setErrors(validationErrors)
+
+    if (Object.keys(validationErrors).length > 0) {
+      return
+    }
+
     try {
-      // TODO: yaha admin login API call lagana, e.g.
-      // const { data } = await axios.post('/api/admin/login', { email, password })
-      // token save karke navigate('/admin/dashboard')
-      console.log('Admin login payload:', form)
+      await dispatch(
+        loginAdmin({
+          email: form.email.trim(),
+          password: form.password
+        })
+      ).unwrap()
+
+      navigate('/admin/dashboard', {
+        replace: true
+      })
     } catch (err) {
-      // API error message yaha dikhao
-      setServerError(
-        err?.response?.data?.message || 'Invalid email or password'
-      )
-    } finally {
-      setSubmitting(false)
+      console.error('Admin Login Error:', err)
     }
   }
 
   return (
     <section className='relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-red-600 via-red-700 to-red-900 px-4 py-10'>
-      {/* Decorative rings */}
+      {/* Decorative Rings */}
+
       <div className='pointer-events-none absolute -right-36 -top-48 -z-10 h-[500px] w-[500px] rounded-full border-[75px] border-white/10' />
+
       <div className='pointer-events-none absolute -bottom-56 -left-32 -z-10 h-[460px] w-[460px] rounded-full border-[60px] border-white/10' />
 
       <div className='w-full max-w-md'>
-        {/* Card */}
+        {/* Login Card */}
+
         <div className='rounded-[28px] bg-white p-6 shadow-2xl shadow-black/30 sm:p-10'>
+          {/* Header */}
+
           <div className='flex flex-col items-center text-center'>
-            <div className='flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-red-600 to-orange-500 text-white shadow-lg shadow-red-600/30'>
-              <ShieldCheck size={30} />
-            </div>
+
             <h1 className='mt-5 text-2xl font-extrabold text-[#252525] sm:text-3xl'>
               Admin Login
             </h1>
+
             <p className='mt-1 text-sm text-gray-500'>
               Sign in to manage orders, menu and customers.
             </p>
           </div>
 
+          {/* Login Form */}
+
           <form onSubmit={handleSubmit} noValidate className='mt-8 space-y-5'>
-            {/* Server error */}
-            {serverError && (
+            {/* API Error */}
+
+            {error && (
               <div
                 role='alert'
                 className='rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700'
               >
-                {serverError}
+                {error}
               </div>
             )}
 
             {/* Email */}
+
             <div>
               <label
                 htmlFor='email'
@@ -95,11 +145,13 @@ const AdminLogin = () => {
               >
                 Email
               </label>
+
               <div className='relative'>
                 <Mail
                   size={18}
                   className='pointer-events-none absolute left-3.5 top-3.5 text-gray-400'
                 />
+
                 <input
                   id='email'
                   type='email'
@@ -113,6 +165,7 @@ const AdminLogin = () => {
                   }`}
                 />
               </div>
+
               {errors.email && (
                 <p className='mt-1 text-xs font-medium text-red-600'>
                   {errors.email}
@@ -121,6 +174,7 @@ const AdminLogin = () => {
             </div>
 
             {/* Password */}
+
             <div>
               <div className='mb-1.5 flex items-center justify-between'>
                 <label
@@ -129,6 +183,7 @@ const AdminLogin = () => {
                 >
                   Password
                 </label>
+
                 <Link
                   to='/admin/forgot-password'
                   className='text-xs font-semibold text-red-600 hover:underline'
@@ -136,11 +191,13 @@ const AdminLogin = () => {
                   Forgot password?
                 </Link>
               </div>
+
               <div className='relative'>
                 <Lock
                   size={18}
                   className='pointer-events-none absolute left-3.5 top-3.5 text-gray-400'
                 />
+
                 <input
                   id='password'
                   type={showPassword ? 'text' : 'password'}
@@ -153,15 +210,17 @@ const AdminLogin = () => {
                     errors.password ? inputErr : inputOk
                   }`}
                 />
+
                 <button
                   type='button'
-                  onClick={() => setShowPassword(s => !s)}
+                  onClick={() => setShowPassword(prev => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                   className='absolute right-3 top-3 text-gray-400 hover:text-red-600'
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
+
               {errors.password && (
                 <p className='mt-1 text-xs font-medium text-red-600'>
                   {errors.password}
@@ -169,7 +228,8 @@ const AdminLogin = () => {
               )}
             </div>
 
-            {/* Remember */}
+            {/* Remember Me */}
+
             <label className='flex cursor-pointer items-center gap-3 text-sm text-gray-600'>
               <input
                 type='checkbox'
@@ -181,12 +241,14 @@ const AdminLogin = () => {
               Remember me on this device
             </label>
 
+            {/* Submit Button */}
+
             <button
               type='submit'
-              disabled={submitting}
-              className='w-full rounded-full bg-gradient-to-r from-red-600 to-orange-500 py-3.5 text-sm font-bold text-white shadow-lg shadow-red-600/30 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-red-600/40 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0'
+              disabled={loading}
+              className='w-full rounded-full bg-gradient-to-r from-red-600 to-orange-500 py-3.5 text-sm font-bold text-white shadow-lg shadow-red-600/30 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-red-600/40 disabled:cursor-not-allowed disabled:opacity-60'
             >
-              {submitting ? 'Signing in...' : 'Sign in'}
+              {loading ? 'Signing in...' : 'Sign in'}
             </button>
           </form>
         </div>

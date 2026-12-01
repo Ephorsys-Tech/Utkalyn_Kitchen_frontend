@@ -1,17 +1,25 @@
 import { Route } from 'react-router-dom'
+
 import AdminLogin from '../admin/pages/AdminLogin'
+import AdminForgotPassword from '../admin/pages/AdminForgotPassword'
+
 import AdminLayout from '../layouts/AdminLayout'
 import AdminDashboard from '../admin/pages/AdminDashboard'
+
 import ProtectedRoute from './protected.routes'
 
 const AdminRoutes = (
   <Route path='/admin'>
-    {/* Public Route */}
+    {/* Public Routes */}
+
     <Route index element={<AdminLogin />} />
+
+    <Route path='forgot-password' element={<AdminForgotPassword />} />
+
     {/* Protected Routes */}
+
     <Route element={<ProtectedRoute />}>
       <Route element={<AdminLayout />}>
-        {/* Dashboard */}
         <Route path='dashboard' element={<AdminDashboard />} />
       </Route>
     </Route>
