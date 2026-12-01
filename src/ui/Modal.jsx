@@ -62,19 +62,13 @@ const Modal = ({
                 <h2 className="text-lg font-bold text-[#292522]">
                   {title}
                 </h2>
-
-                {description && (
-                  <p className="mt-1 text-sm leading-relaxed text-gray-500">
-                    {description}
-                  </p>
-                )}
               </div>
 
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close modal"
-                className="shrink-0 rounded-xl border border-[#EFE5DA] bg-white p-2 text-gray-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+                className="shrink-0 rounded-xl border border-[#EFE5DA] bg-white p-1 text-gray-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600"
               >
                 <X size={18} />
               </button>
