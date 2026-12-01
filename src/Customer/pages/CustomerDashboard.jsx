@@ -23,6 +23,7 @@ import {
 
 import profileData from "../../assets/data/profileData";
 import MealConfirmation from "../../components/Modals/MealConfirmation";
+import Modal from "../../ui/Modal";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 12 },
@@ -276,8 +277,7 @@ const Profile = () => {
     setSelectedDates([]);
 
     setToast(
-      `${validDates.length} meal${
-        validDates.length > 1 ? "s have" : " has"
+      `${validDates.length} meal${validDates.length > 1 ? "s have" : " has"
       } been cancelled successfully!`
     );
   };
@@ -411,9 +411,8 @@ const Profile = () => {
                 ({ icon: Icon, label, value, full }) => (
                   <div
                     key={label}
-                    className={`flex min-w-0 items-center gap-2.5 rounded-xl border border-gray-100 bg-[#FAF7F0]/70 px-3 py-2.5 sm:gap-3 sm:p-3 ${
-                      full ? "sm:col-span-2" : ""
-                    }`}
+                    className={`flex min-w-0 items-center gap-2.5 rounded-xl border border-gray-100 bg-[#FAF7F0]/70 px-3 py-2.5 sm:gap-3 sm:p-3 ${full ? "sm:col-span-2" : ""
+                      }`}
                   >
                     <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-red-50 text-red-700 sm:h-9 sm:w-9">
                       <Icon size={16} />
@@ -435,31 +434,31 @@ const Profile = () => {
           </div>
         </motion.section>
 
-        {/* THREE TABS */}
-        <div className="mt-5 grid grid-cols-3 gap-2 sm:mt-7 sm:gap-3">
-          {tabs.map(({ id, label, icon: Icon }) => {
-            const isActive = activeTab === id;
+      {/* THREE TABS */}
+<div className="mt-2 grid grid-cols-3 gap-2 sm:mt-7 sm:gap-3">
+  {tabs.map(({ id, label, icon: Icon }) => {
+    const isActive = activeTab === id;
 
-            return (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setActiveTab(id)}
-                className={`flex min-h-[64px] flex-col items-center justify-center gap-1.5 rounded-xl border px-1 py-3 transition-all duration-200 sm:min-h-[76px] sm:flex-row sm:gap-2 sm:rounded-2xl sm:px-4 ${
-                  isActive
-                    ? "border-red-700 bg-gradient-to-br from-red-600 to-red-900 text-white shadow-md"
-                    : "border-gray-100 bg-white text-gray-500 hover:border-red-200 hover:text-red-700"
-                }`}
-              >
-                <Icon size={19} />
+    return (
+      <button
+        key={id}
+        type="button"
+        onClick={() => setActiveTab(id)}
+        className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-lg border px-1 py-1 transition-all duration-200 sm:min-h-[62px] sm:flex-row sm:gap-2 sm:rounded-xl sm:px-3 ${
+          isActive
+            ? "border-red-700 bg-gradient-to-br from-red-600 to-red-900 text-white shadow-sm"
+            : "border-gray-100 bg-white text-gray-500 hover:border-red-200 hover:text-red-700"
+        }`}
+      >
+        <Icon size={16} className="sm:h-[17px] sm:w-[17px]" />
 
-                <span className="text-[10px] font-bold sm:text-sm">
-                  {label}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <span className="text-[9px] font-bold sm:text-xs">
+          {label}
+        </span>
+      </button>
+    );
+  })}
+</div>
 
         {/* TAB CONTENT */}
         <AnimatePresence mode="wait">
@@ -675,21 +674,19 @@ const Profile = () => {
                           disabled={!isClickable}
                           onClick={() => handleDateClick(day)}
                           aria-label={`${date}, ${status}`}
-                          className={`relative flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-lg border p-1 transition sm:min-h-[76px] sm:rounded-xl sm:gap-2 ${
-                            status === "cancelled"
+                          className={`relative flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-lg border p-1 transition sm:min-h-[76px] sm:rounded-xl sm:gap-2 ${status === "cancelled"
                               ? "border-red-200 bg-red-50 text-red-600"
                               : status === "completed"
-                              ? "border-green-100 bg-green-50/70 text-green-700"
-                              : isToday && withinPlan
-                              ? "border-2 border-red-500 bg-red-50/50 text-red-700"
-                              : status === "upcoming"
-                              ? "border-gray-100 bg-[#FAF7F0] text-[#242424] hover:border-red-300 hover:bg-red-50"
-                              : "border-gray-100 bg-gray-50/60 text-gray-300"
-                          } ${
-                            isClickable
+                                ? "border-green-100 bg-green-50/70 text-green-700"
+                                : isToday && withinPlan
+                                  ? "border-2 border-red-500 bg-red-50/50 text-red-700"
+                                  : status === "upcoming"
+                                    ? "border-gray-100 bg-[#FAF7F0] text-[#242424] hover:border-red-300 hover:bg-red-50"
+                                    : "border-gray-100 bg-gray-50/60 text-gray-300"
+                            } ${isClickable
                               ? "cursor-pointer hover:-translate-y-0.5"
                               : "cursor-default"
-                          }`}
+                            }`}
                         >
                           <span className="text-[11px] font-bold sm:text-base">
                             {day}
@@ -844,15 +841,14 @@ const Profile = () => {
                             </p>
 
                             <span
-                              className={`rounded-full px-2.5 py-1 text-[9px] font-bold ${
-                                String(payment.status || "").toLowerCase() ===
-                                "paid"
+                              className={`rounded-full px-2.5 py-1 text-[9px] font-bold ${String(payment.status || "").toLowerCase() ===
+                                  "paid"
                                   ? "bg-green-50 text-green-700"
                                   : String(payment.status || "").toLowerCase() ===
                                     "pending"
-                                  ? "bg-amber-50 text-amber-700"
-                                  : "bg-red-50 text-red-700"
-                              }`}
+                                    ? "bg-amber-50 text-amber-700"
+                                    : "bg-red-50 text-red-700"
+                                }`}
                             >
                               {payment.status || "Unknown"}
                             </span>
@@ -884,15 +880,25 @@ const Profile = () => {
       </div>
 
       {/* MEAL CONFIRMATION MODAL */}
-      <MealConfirmation
+      <Modal
         isOpen={showConfirmation}
         onClose={handleCloseConfirmation}
+        title="Cancel Your Meals"
+        description=""
+        confirmText={`Confirm Cancellation (${selectedDates.length})`}
+        cancelText="Go Back"
         onConfirm={handleCancelMeal}
-        selectedDate={selectedDates[0]}
-        selectedDates={selectedDates}
-        availableDates={upcomingAvailableDates}
-        onToggleDate={handleToggleDate}
-      />
+        confirmDisabled={selectedDates.length === 0}
+        showFooter
+        size="max-w-xl"
+      >
+        <MealConfirmation
+          selectedDate={selectedDates[0]}
+          selectedDates={selectedDates}
+          availableDates={upcomingAvailableDates}
+          onSelectDates={setSelectedDates}
+        />
+      </Modal>
 
       {/* SUCCESS TOAST */}
       <AnimatePresence>

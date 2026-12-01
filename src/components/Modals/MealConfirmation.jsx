@@ -1,257 +1,248 @@
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   CalendarDays,
+  CalendarRange,
   Check,
-  X,
-  Utensils,
-  ChevronRight,
 } from "lucide-react";
 
 const MealConfirmation = ({
-  isOpen,
-  onClose,
-  onConfirm,
   selectedDate,
   selectedDates = [],
   availableDates = [],
-  onToggleDate,
+  onSelectDates,
 }) => {
-  const selectedCount = selectedDates.length;
+  const [mode, setMode] = useState("single");
+  const [singleDate, setSingleDate] = useState(selectedDate || "");
+  const [startDate, setStartDate] = useState(selectedDate || "");
+  const [endDate, setEndDate] = useState(selectedDate || "");
 
-  const selectedDateLabels = useMemo(
-    () => new Set(selectedDates),
-    [selectedDates]
+  const availableDateSet = useMemo(
+    () => new Set(availableDates),
+    [availableDates]
   );
 
-  const formatDate = (date) =>
-    new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
+  const formatDate = (date) => {
+    if (!date) return "";
+
+    return new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", {
       weekday: "short",
       day: "numeric",
       month: "short",
       year: "numeric",
     });
-
-  const handleConfirm = () => {
-    if (selectedCount === 0) return;
-    onConfirm();
   };
 
-  if (!isOpen) return null;
+  useEffect(() => {
+    const initialDate =
+      selectedDate && availableDateSet.has(selectedDate)
+        ? selectedDate
+        : availableDates[0] || "";
+
+    setMode("single");
+    setSingleDate(initialDate);
+    setStartDate(initialDate);
+    setEndDate(initialDate);
+  }, [selectedDate, availableDates, availableDateSet]);
+
+  const rangeDates = useMemo(() => {
+    if (!startDate || !endDate || endDate < startDate) return [];
+
+    return availableDates.filter(
+      (date) => date >= startDate && date <= endDate
+    );
+  }, [availableDates, startDate, endDate]);
+
+  const canApply =
+    mode === "single"
+      ? Boolean(singleDate && availableDateSet.has(singleDate))
+      : rangeDates.length > 0;
+
+  const handleApply = () => {
+    if (!canApply) return;
+
+    onSelectDates(
+      mode === "single" ? [singleDate] : rangeDates
+    );
+  };
+
+  const selectedCount = selectedDates.length;
 
   return (
-    <div
-      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-[#FAF7F0]/85 px-3 py-5 backdrop-blur-md sm:px-5"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="meal-cancel-title"
-        className="relative my-auto flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl border border-[#F0E5D8] bg-white shadow-[0_20px_70px_rgba(80,45,25,0.16)]"
-        onClick={(e) => e.stopPropagation()}
+    <div className="space-y-4">
+      {/* Deadline */}
+      <div className="flex items-start gap-2.5 rounded-lg border border-amber-200/80 bg-amber-50/70 px-3 py-2.5">
+        <AlertTriangle
+          size={16}
+          className="mt-0.5 shrink-0 text-amber-600"
+        />
+
+        <p className="text-xs leading-relaxed text-[#806B49]">
+          <span className="font-semibold text-[#79531B]">
+            Cancellation policy:{" "}
+          </span>
+          Meals must be cancelled at least one day before the
+          scheduled date. Only eligible upcoming dates are available.
+        </p>
+      </div>
+
+      {/* Selection Type */}
+      <div>
+        <p className="mb-2 text-sm font-semibold text-[#39332F]">
+          Cancellation type
+        </p>
+
+        <div className="grid grid-cols-2 gap-2 rounded-xl bg-[#F7F4EF] p-1">
+          <button
+            type="button"
+            onClick={() => setMode("single")}
+            className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+              mode === "single"
+                ? "bg-white text-red-600 shadow-sm"
+                : "text-gray-500 hover:text-gray-800"
+            }`}
+          >
+            <CalendarDays size={16} />
+            Single date
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMode("range")}
+            className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+              mode === "range"
+                ? "bg-white text-red-600 shadow-sm"
+                : "text-gray-500 hover:text-gray-800"
+            }`}
+          >
+            <CalendarRange size={16} />
+            Date range
+          </button>
+        </div>
+      </div>
+
+      {/* Single Date */}
+      {mode === "single" && (
+        <div>
+          <label
+            htmlFor="single-meal-date"
+            className="mb-2 block text-sm font-medium text-[#39332F]"
+          >
+            Select meal date
+          </label>
+
+          <select
+            id="single-meal-date"
+            value={singleDate}
+            onChange={(event) => setSingleDate(event.target.value)}
+            className="w-full rounded-lg border border-[#E8DED3] bg-white px-3 py-2.5 text-sm text-[#39332F] outline-none transition focus:border-red-400 focus:ring-2 focus:ring-red-100"
+          >
+            <option value="">Choose a date</option>
+
+            {availableDates.map((date) => (
+              <option key={date} value={date}>
+                {formatDate(date)}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {/* Date Range */}
+      {mode === "range" && (
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <label
+              htmlFor="meal-start-date"
+              className="mb-2 block text-sm font-medium text-[#39332F]"
+            >
+              From date
+            </label>
+
+            <input
+              id="meal-start-date"
+              type="date"
+              value={startDate}
+              min={availableDates[0] || undefined}
+              max={availableDates[availableDates.length - 1] || undefined}
+              onChange={(event) => {
+                const value = event.target.value;
+                setStartDate(value);
+
+                if (endDate && value > endDate) {
+                  setEndDate(value);
+                }
+              }}
+              className="w-full min-w-0 rounded-lg border border-[#E8DED3] bg-white px-2 py-2.5 text-sm text-[#39332F] outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="meal-end-date"
+              className="mb-2 block text-sm font-medium text-[#39332F]"
+            >
+              To date
+            </label>
+
+            <input
+              id="meal-end-date"
+              type="date"
+              value={endDate}
+              min={startDate || availableDates[0] || undefined}
+              max={availableDates[availableDates.length - 1] || undefined}
+              onChange={(event) => setEndDate(event.target.value)}
+              className="w-full min-w-0 rounded-lg border border-[#E8DED3] bg-white px-2 py-2.5 text-sm text-[#39332F] outline-none focus:border-red-400 focus:ring-2 focus:ring-red-100"
+            />
+          </div>
+
+          <p className="col-span-2 text-xs text-gray-500">
+            Eligible dates between the selected dates will be included.
+            Already cancelled dates will be skipped.
+          </p>
+        </div>
+      )}
+
+      {/* Apply */}
+      <button
+        type="button"
+        onClick={handleApply}
+        disabled={!canApply}
+        className="w-full rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400"
       >
-        {/* Header */}
-        <div className="relative shrink-0 border-b border-[#F3EAE1] bg-gradient-to-br from-[#FFF9F2] via-white to-[#FFF4F1] px-5 py-5 sm:px-7 sm:py-6">
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-[#F0E5D8] bg-white text-gray-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 sm:right-6 sm:top-5"
-          >
-            <X size={18} />
-          </button>
+        Apply Selection
+      </button>
 
-          <div className="flex items-center gap-3 pr-10">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-red-50 text-red-600 ring-1 ring-red-100">
-              <Utensils size={23} />
-            </div>
+      {/* Selection Summary */}
+      <div className="border-t border-[#EEE7DF] pt-3">
+        <div className="flex items-center justify-between">
+          <p className="text-sm font-semibold text-[#39332F]">
+            Selected dates
+          </p>
 
-            <div>
-              <h2
-                id="meal-cancel-title"
-                className="text-lg font-bold tracking-tight text-[#292522] sm:text-xl"
+          <span className="text-sm font-semibold text-red-600">
+            {selectedCount} selected
+          </span>
+        </div>
+
+        {selectedCount > 0 ? (
+          <div className="mt-2 flex flex-wrap gap-2">
+            {selectedDates.map((date) => (
+              <span
+                key={date}
+                className="inline-flex items-center gap-1.5 rounded-md border border-red-100 bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-700"
               >
-                Cancel Your Meals
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-gray-500 sm:text-sm">
-                Manage the dates when you won't need a meal.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Scrollable Content */}
-        <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
-          {/* Cancellation Notice */}
-          <div className="flex items-start gap-3 rounded-2xl border border-[#F3DFA8] bg-[#FFFBEB] p-3.5 sm:p-4">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#B7791F]">
-              <AlertTriangle size={19} />
-            </div>
-
-            <div>
-              <p className="text-sm font-semibold text-[#79531B]">
-                Cancellation deadline
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-[#806B49] sm:text-sm">
-                Meals must be cancelled at least one day before
-                the scheduled meal date. For example, on November
-                30, you can cancel December 1, but not today's meal.
-              </p>
-            </div>
-          </div>
-
-          {/* Selection Heading */}
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <h3 className="text-sm font-bold text-[#292522] sm:text-base">
-                Select meal dates
-              </h3>
-              <p className="mt-1 text-xs text-gray-500 sm:text-sm">
-                Choose one or multiple upcoming dates.
-              </p>
-            </div>
-
-            <div className="shrink-0 rounded-full border border-red-100 bg-red-50 px-3 py-1.5">
-              <span className="text-xs font-bold text-red-600 sm:text-sm">
-                {selectedCount} selected
+                <Check size={13} />
+                {formatDate(date)}
               </span>
-            </div>
+            ))}
           </div>
-
-          {/* Date List */}
-          <div className="max-h-64 space-y-2 overflow-y-auto overscroll-contain pr-1">
-            {availableDates.length > 0 ? (
-              availableDates.map((date) => {
-                const isSelected = selectedDateLabels.has(date);
-
-                return (
-                  <button
-                    key={date}
-                    type="button"
-                    onClick={() => onToggleDate?.(date)}
-                    aria-pressed={isSelected}
-                    className={`group flex w-full items-center justify-between gap-3 rounded-2xl border p-3 text-left transition-all duration-200 sm:p-3.5 ${
-                      isSelected
-                        ? "border-red-300 bg-[#FFF5F3] shadow-sm"
-                        : "border-[#EEE9E2] bg-white hover:border-red-200 hover:bg-[#FFFAF8]"
-                    }`}
-                  >
-                    <div className="flex min-w-0 items-center gap-3">
-                      <div
-                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
-                          isSelected
-                            ? "bg-red-100 text-red-600"
-                            : "bg-[#F8F5F0] text-gray-500 group-hover:bg-red-50 group-hover:text-red-500"
-                        }`}
-                      >
-                        <CalendarDays size={19} />
-                      </div>
-
-                      <div className="min-w-0">
-                        <p
-                          className={`truncate text-sm font-semibold ${
-                            isSelected ? "text-red-700" : "text-[#39332F]"
-                          }`}
-                        >
-                          {formatDate(date)}
-                        </p>
-                        <p className="mt-0.5 text-[11px] text-gray-400">
-                          Meal cancellation date
-                        </p>
-                      </div>
-                    </div>
-
-                    <div
-                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border transition-all ${
-                        isSelected
-                          ? "border-red-600 bg-red-600 text-white"
-                          : "border-[#D8D2CA] bg-white"
-                      }`}
-                    >
-                      {isSelected && <Check size={15} strokeWidth={3} />}
-                    </div>
-                  </button>
-                );
-              })
-            ) : (
-              <div className="rounded-2xl border border-dashed border-[#E8DED3] bg-[#FCFAF7] px-4 py-9 text-center">
-                <CalendarDays
-                  size={28}
-                  className="mx-auto text-gray-300"
-                />
-                <p className="mt-3 text-sm font-semibold text-gray-600">
-                  No upcoming dates available
-                </p>
-                <p className="mt-1 text-xs text-gray-400">
-                  There are currently no eligible dates to cancel.
-                </p>
-              </div>
-            )}
-          </div>
-
-          {/* Selected Summary */}
-          <div className="rounded-2xl border border-[#EEE7DF] bg-[#FCFAF7] p-4">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-sm font-bold text-[#39332F]">
-                  Selected meals
-                </p>
-                <p className="mt-1 text-xs text-gray-500">
-                  Review your cancellation dates.
-                </p>
-              </div>
-
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F5EDE4] text-[#A94F0B]">
-                <Utensils size={19} />
-              </div>
-            </div>
-
-            {selectedCount > 0 ? (
-              <div className="mt-3 space-y-2 border-t border-[#EEE7DF] pt-3">
-                {selectedDates.map((date) => (
-                  <div
-                    key={date}
-                    className="flex items-center justify-between gap-2 text-sm"
-                  >
-                    <span className="text-gray-600">
-                      {formatDate(date)}
-                    </span>
-                    <span className="flex items-center gap-1 text-xs font-semibold text-red-600">
-                      Selected <Check size={13} />
-                    </span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="mt-3 border-t border-[#EEE7DF] pt-3 text-xs text-gray-400">
-                Select at least one date to continue.
-              </p>
-            )}
-          </div>
-        </div>
-
-        {/* Footer */}
-        <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-[#F0E8E0] bg-[#FFFEFC] px-5 py-4 sm:flex-row sm:justify-end sm:px-7">
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-full rounded-xl border border-[#E8DED3] bg-white px-5 py-3 text-sm font-semibold text-gray-600 transition hover:bg-[#F8F5F0] sm:w-auto"
-          >
-            Go Back
-          </button>
-
-          <button
-            type="button"
-            onClick={handleConfirm}
-            disabled={selectedCount === 0}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white shadow-[0_5px_14px_rgba(220,38,38,0.16)] transition hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400 disabled:shadow-none sm:w-auto"
-          >
-            Confirm Cancellation ({selectedCount})
-            <ChevronRight size={17} />
-          </button>
-        </div>
+        ) : (
+          <p className="mt-1 text-xs text-gray-400">
+            No dates selected yet.
+          </p>
+        )}
       </div>
     </div>
   );
