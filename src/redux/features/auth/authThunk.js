@@ -61,7 +61,7 @@ export const verifyForgotPasswordOtp = createAsyncThunk(
     async ({ email, otp }, { rejectWithValue }) => {
         try {
             const { data } = await api.post(
-                "/admin/verify-otp",
+                "/admin/verify-forgot-otp",
                 { email, otp }
             );
 
