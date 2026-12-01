@@ -24,6 +24,7 @@ import {
 import profileData from "../../assets/data/profileData";
 import MealConfirmation from "../../components/Modals/MealConfirmation";
 import Modal from "../../ui/Modal";
+import SEO from "../../components/SEO";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 12 },
@@ -329,6 +330,11 @@ const Profile = () => {
 
   return (
     <main className="min-h-screen bg-[#FAF7F0] px-4 pb-28 pt-8 sm:px-8 sm:pt-10 lg:px-14 xl:px-20">
+       <SEO
+  title="My Profile | Utkalyn Kitchen"
+  description="Manage your Utkalyn Kitchen profile, meal subscription, cancellation calendar and payment history."
+  noIndex={true}
+/>
       <div className="mx-auto w-full max-w-[1600px]">
 
         {/* PAGE HEADING */}
