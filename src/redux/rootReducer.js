@@ -1,12 +1,25 @@
+
 import { combineReducers } from "@reduxjs/toolkit";
 
-import authReducer from "./features/auth/authSlice";
-// import categoryReducer from "./features/category/categorySlice";
+// ======================================
+// ADMIN AUTH REDUCER
+// ======================================
 
+import authReducer from "./features/auth/authSlice";
+
+// ======================================
+// CUSTOMER AUTH REDUCER
+// ======================================
+
+import customerAuthReducer from "./features/customerAuth/customerAuthSlice";
+
+// ======================================
+// ROOT REDUCER
+// ======================================
 
 const rootReducer = combineReducers({
     auth: authReducer,
-    // category: categoryReducer,
+    customerAuth: customerAuthReducer,
 });
 
 export default rootReducer;

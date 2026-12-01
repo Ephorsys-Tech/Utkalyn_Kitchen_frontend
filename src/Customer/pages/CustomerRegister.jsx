@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { useDispatch, useSelector } from 'react-redux'
 import {
   Building2,
   Eye,
@@ -12,6 +13,16 @@ import {
   User,
   UtensilsCrossed
 } from 'lucide-react'
+
+import { registerCustomer } from '../../redux/features/customerAuth/customerAuthThunk'
+import {
+  clearCustomerError,
+  clearCustomerSuccess
+} from '../../redux/features/customerAuth/customerAuthSlice'
+
+// =============================================
+// STATES
+// =============================================
 
 const states = [
   'Andhra Pradesh',
@@ -47,6 +58,10 @@ const states = [
 
 const addressTypes = ['Home', 'Work', 'Other']
 
+// =============================================
+// INITIAL FORM
+// =============================================
+
 const initialForm = {
   fullName: '',
   email: '',
@@ -65,17 +80,42 @@ const initialForm = {
   acceptTerms: false
 }
 
+// =============================================
+// INPUT STYLES
+// =============================================
+
 const inputBase =
-  'w-full rounded-xl border bg-white py-3 pr-4 text-sm text-[#252525] outline-none transition-all placeholder:text-gray-400 focus:ring-2'
+  'w-full min-w-0 rounded-xl border bg-white py-3 pl-4 pr-4 text-sm text-gray-800 outline-none transition-all placeholder:text-gray-400 focus:ring-2'
+
 const inputOk = 'border-gray-200 focus:border-red-500 focus:ring-red-100'
+
 const inputErr = 'border-red-500 focus:border-red-500 focus:ring-red-100'
 
-// Reusable field: label + icon + input + error message
+// =============================================
+// NORMALIZE INDIAN PHONE NUMBER
+// =============================================
+
+const normalizePhone = phone => {
+  const value = phone.trim()
+
+  if (/^[6-9]\d{9}$/.test(value)) {
+    return `+91${value}`
+  }
+
+  return value
+}
+
+// =============================================
+// REUSABLE FIELD
+// =============================================
+
 const Field = ({ label, icon: Icon, error, required, children }) => (
-  <div>
-    <label className='mb-1.5 block text-sm font-semibold text-[#252525]'>
-      {label} {required && <span className='text-red-600'>*</span>}
+  <div className='min-w-0'>
+    <label className='mb-2 block text-sm font-semibold text-gray-700'>
+      {label}
+      {required && <span className='ml-1 text-red-600'>*</span>}
     </label>
+
     <div className='relative'>
       {Icon && (
         <Icon
@@ -83,145 +123,303 @@ const Field = ({ label, icon: Icon, error, required, children }) => (
           className='pointer-events-none absolute left-3.5 top-3.5 text-gray-400'
         />
       )}
+
       {children}
     </div>
-    {error && <p className='mt-1 text-xs font-medium text-red-600'>{error}</p>}
+
+    {error && (
+      <p className='mt-1.5 text-xs font-medium text-red-600'>{error}</p>
+    )}
   </div>
 )
+
+// =============================================
+// SECTION TITLE
+// =============================================
 
 const SectionTitle = ({ icon: Icon, title, subtitle }) => (
-  <div className='flex items-center gap-3 border-b border-red-100 pb-3'>
-    <div className='flex h-10 w-10 items-center justify-center rounded-full bg-red-600 text-white'>
-      <Icon size={18} />
+  <div className='flex items-center gap-3 border-b border-gray-100 pb-4'>
+    <div className='flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600'>
+      <Icon size={19} />
     </div>
-    <div>
-      <h2 className='text-base font-bold text-[#252525]'>{title}</h2>
-      <p className='text-xs text-gray-500'>{subtitle}</p>
+
+    <div className='min-w-0'>
+      <h2 className='text-base font-bold text-gray-800 sm:text-lg'>{title}</h2>
+
+      <p className='mt-0.5 text-xs text-gray-500 sm:text-sm'>{subtitle}</p>
     </div>
   </div>
 )
 
+// =============================================
+// CUSTOMER REGISTER
+// =============================================
+
 const CustomerRegister = () => {
+  const dispatch = useDispatch()
+  const navigate = useNavigate()
+
+  // ===========================================
+  // REDUX STATE
+  // ===========================================
+
+  const { loading, error } = useSelector(state => state.customerAuth)
+
+  // ===========================================
+  // LOCAL STATE
+  // ===========================================
+
   const [form, setForm] = useState(initialForm)
   const [errors, setErrors] = useState({})
   const [showPassword, setShowPassword] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
+
+  // ===========================================
+  // CLEAR PREVIOUS ERRORS
+  // ===========================================
+
+  useEffect(() => {
+    dispatch(clearCustomerError())
+    dispatch(clearCustomerSuccess())
+  }, [dispatch])
+
+  // ===========================================
+  // HANDLE INPUT CHANGE
+  // ===========================================
 
   const handleChange = e => {
     const { name, value, type, checked } = e.target
+
     setForm(prev => ({
       ...prev,
       [name]: type === 'checkbox' ? checked : value
     }))
-    // Type karte hi us field ka error hata do
-    if (errors[name]) setErrors(prev => ({ ...prev, [name]: '' }))
-  }
 
-  const validate = () => {
-    const e = {}
-    if (!form.fullName.trim()) e.fullName = 'Full name is required'
-    if (!/^\S+@\S+\.\S+$/.test(form.email)) e.email = 'Enter a valid email'
-    if (!/^[6-9]\d{9}$/.test(form.phone))
-      e.phone = 'Enter a valid 10-digit mobile number'
-    if (form.altPhone && !/^[6-9]\d{9}$/.test(form.altPhone))
-      e.altPhone = 'Enter a valid 10-digit mobile number'
-    if (form.password.length < 8)
-      e.password = 'Password must be at least 8 characters'
-    if (form.confirmPassword !== form.password)
-      e.confirmPassword = 'Passwords do not match'
-    if (!form.houseNo.trim()) e.houseNo = 'House / flat number is required'
-    if (!form.street.trim()) e.street = 'Street / area is required'
-    if (!form.city.trim()) e.city = 'City is required'
-    if (!form.state) e.state = 'Select your state'
-    if (!/^\d{6}$/.test(form.pincode))
-      e.pincode = 'Enter a valid 6-digit PIN code'
-    if (!form.acceptTerms)
-      e.acceptTerms = 'Please accept the Terms and Conditions'
-    return e
-  }
+    if (errors[name]) {
+      setErrors(prev => ({
+        ...prev,
+        [name]: ''
+      }))
+    }
 
-  const handleSubmit = async ev => {
-    ev.preventDefault()
-    const e = validate()
-    setErrors(e)
-    if (Object.keys(e).length) return
-
-    setSubmitting(true)
-    try {
-      // TODO: yaha backend API call lagana, e.g.
-      // await axios.post("/api/customers/register", payload)
-      const { confirmPassword, acceptTerms, ...payload } = form
-      console.log('Register payload:', payload)
-    } finally {
-      setSubmitting(false)
+    if (error) {
+      dispatch(clearCustomerError())
     }
   }
 
-  const cls = (name, withIcon = true) =>
-    `${inputBase} ${withIcon ? 'pl-11' : 'pl-4'} ${
+  // ===========================================
+  // VALIDATION
+  // ===========================================
+
+  const validate = () => {
+    const e = {}
+
+    if (!form.fullName.trim()) {
+      e.fullName = 'Full name is required'
+    }
+
+    if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) {
+      e.email = 'Enter a valid email'
+    }
+
+    if (!/^[6-9]\d{9}$/.test(form.phone.trim())) {
+      e.phone = 'Enter a valid 10-digit mobile number'
+    }
+
+    if (form.altPhone && !/^[6-9]\d{9}$/.test(form.altPhone.trim())) {
+      e.altPhone = 'Enter a valid 10-digit mobile number'
+    }
+
+    if (form.password.length < 8) {
+      e.password = 'Password must be at least 8 characters'
+    }
+
+    if (form.confirmPassword !== form.password) {
+      e.confirmPassword = 'Passwords do not match'
+    }
+
+    if (!form.houseNo.trim()) {
+      e.houseNo = 'House / flat number is required'
+    }
+
+    if (!form.street.trim()) {
+      e.street = 'Street / area is required'
+    }
+
+    if (!form.city.trim()) {
+      e.city = 'City is required'
+    }
+
+    if (!form.state) {
+      e.state = 'Select your state'
+    }
+
+    if (!/^\d{6}$/.test(form.pincode.trim())) {
+      e.pincode = 'Enter a valid 6-digit PIN code'
+    }
+
+    if (!form.acceptTerms) {
+      e.acceptTerms = 'Please accept the Terms and Conditions'
+    }
+
+    return e
+  }
+
+  // ===========================================
+  // SUBMIT FORM
+  // ===========================================
+
+  const handleSubmit = async ev => {
+    ev.preventDefault()
+
+    dispatch(clearCustomerError())
+
+    const validationErrors = validate()
+
+    setErrors(validationErrors)
+
+    if (Object.keys(validationErrors).length > 0) {
+      return
+    }
+
+    try {
+      // =======================================
+      // NORMALIZE PHONE NUMBERS
+      // =======================================
+
+      const phone = normalizePhone(form.phone)
+
+      const altPhone = form.altPhone ? normalizePhone(form.altPhone) : ''
+
+      // =======================================
+      // PREPARE BACKEND PAYLOAD
+      // =======================================
+
+      const payload = {
+        fullName: form.fullName.trim(),
+        email: form.email.trim().toLowerCase(),
+        phone,
+        altPhone,
+        password: form.password,
+
+        address: {
+          houseNo: form.houseNo.trim(),
+          street: form.street.trim(),
+          landmark: form.landmark.trim(),
+          city: form.city.trim(),
+          state: form.state,
+          pincode: form.pincode.trim(),
+          addressType: form.addressType,
+          instructions: form.instructions.trim()
+        }
+      }
+
+      // =======================================
+      // REGISTER CUSTOMER API
+      // =======================================
+
+      await dispatch(registerCustomer(payload)).unwrap()
+
+      // =======================================
+      // NAVIGATE TO OTP VERIFICATION
+      // =======================================
+
+      navigate('/customer/verify-phone-otp', {
+        replace: true,
+        state: {
+          phone
+        }
+      })
+    } catch (err) {
+      console.error('Customer Registration Error:', err)
+    }
+  }
+
+  // ===========================================
+  // INPUT CLASS
+  // ===========================================
+
+  const cls = (name, withIcon = false) =>
+    `${inputBase} ${withIcon ? 'pl-11' : ''} ${
       errors[name] ? inputErr : inputOk
     }`
 
+  // ===========================================
+  // UI
+  // ===========================================
+
   return (
-    <section className='min-h-screen bg-[#FAF7F0] px-4 pb-16 pt-28 sm:px-8 lg:px-14 xl:px-20'>
-      <div className='mx-auto grid max-w-6xl overflow-hidden rounded-[28px] bg-white shadow-[0_20px_60px_rgba(220,38,38,0.12)] lg:grid-cols-[2fr_3fr]'>
-        {/* ===== Left: brand panel (desktop only) ===== */}
-        <aside className='relative isolate hidden overflow-hidden bg-gradient-to-br from-red-600 via-red-700 to-red-900 p-10 text-white lg:block'>
-          <div className='pointer-events-none absolute -right-28 -top-28 -z-10 h-80 w-80 rounded-full border-[55px] border-white/10' />
-          <div className='pointer-events-none absolute -bottom-40 -left-24 -z-10 h-96 w-96 rounded-full border-[55px] border-white/10' />
+    <section
+      className='
+        min-h-screen
+        bg-gray-50
+        px-3
+        pt-28
+        pb-28
+        sm:px-6
+        sm:pt-28
+        sm:pb-16
+        lg:px-10
+      '
+    >
+      <div
+        className='
+          mx-auto
+          w-full
+          max-w-5xl
+          overflow-hidden
+          rounded-2xl
+          border
+          border-gray-100
+          bg-white
+          shadow-sm
+          sm:rounded-3xl
+        '
+      >
+        {/* =====================================
+            HEADER
+        ===================================== */}
 
-          <div className='sticky top-32'>
-            <div className='flex h-14 w-14 items-center justify-center rounded-full bg-amber-400 text-red-900'>
-              <UtensilsCrossed size={26} />
+        <div className='border-b border-gray-100 px-5 py-6 sm:px-8 sm:py-8 lg:px-10'>
+          <div className='flex items-center gap-3'>
+            <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600'>
+              <UtensilsCrossed size={23} />
             </div>
-            <h1 className='mt-6 text-3xl font-extrabold leading-tight'>
-              Create your account and start ordering.
-            </h1>
-            <p className='mt-4 text-sm leading-7 text-red-100'>
-              Save your delivery address once. Next time, your fresh meal
-              reaches you faster, with no repeated typing.
-            </p>
 
-            <ul className='mt-8 space-y-4 text-sm text-red-50'>
-              {[
-                'Fresh, home-style meals every day',
-                'Daily, weekly and monthly plans',
-                'Track your orders in one place',
-                'Exclusive offers for members'
-              ].map(item => (
-                <li key={item} className='flex items-center gap-3'>
-                  <span className='h-2 w-2 shrink-0 rounded-full bg-amber-300' />
-                  {item}
-                </li>
-              ))}
-            </ul>
+            <div className='min-w-0'>
+              <h1 className='text-xl font-extrabold text-gray-900 sm:text-2xl'>
+                Create your account
+              </h1>
+
+              <p className='mt-1 text-xs text-gray-500 sm:text-sm'>
+                Register to enjoy fresh meals and flexible subscriptions.
+              </p>
+            </div>
           </div>
-        </aside>
+        </div>
 
-        {/* ===== Right: form ===== */}
+        {/* =====================================
+            REGISTRATION FORM
+        ===================================== */}
+
         <form
           onSubmit={handleSubmit}
           noValidate
-          className='space-y-8 p-6 sm:p-10'
+          className='space-y-8 px-5 py-7 sm:px-8 sm:py-9 lg:px-10'
         >
-          <div>
-            <h2 className='text-2xl font-extrabold text-[#252525] sm:text-3xl'>
-              Create account
-            </h2>
-            <p className='mt-1 text-sm text-gray-500'>
-              Fill in your details to get started.
-            </p>
-          </div>
+          {/* ===================================
+              PERSONAL INFORMATION
+          =================================== */}
 
-          {/* ---- Account details ---- */}
           <div className='space-y-5'>
             <SectionTitle
               icon={User}
-              title='Your details'
-              subtitle='We use these to create your account'
+              title='Personal Information'
+              subtitle='Enter your basic account details'
             />
 
-            <div className='grid gap-5 sm:grid-cols-2'>
+            <div className='grid grid-cols-1 gap-5 sm:grid-cols-2'>
+              {/* Full Name */}
+
               <div className='sm:col-span-2'>
                 <Field
                   label='Full name'
@@ -230,17 +428,25 @@ const CustomerRegister = () => {
                   error={errors.fullName}
                 >
                   <input
+                    type='text'
                     name='fullName'
                     value={form.fullName}
                     onChange={handleChange}
-                    placeholder='e.g. Rahul Sharma'
+                    placeholder='Enter your full name'
                     autoComplete='name'
-                    className={cls('fullName')}
+                    className={cls('fullName', true)}
                   />
                 </Field>
               </div>
 
-              <Field label='Email' icon={Mail} required error={errors.email}>
+              {/* Email */}
+
+              <Field
+                label='Email address'
+                icon={Mail}
+                required
+                error={errors.email}
+              >
                 <input
                   type='email'
                   name='email'
@@ -248,9 +454,11 @@ const CustomerRegister = () => {
                   onChange={handleChange}
                   placeholder='you@example.com'
                   autoComplete='email'
-                  className={cls('email')}
+                  className={cls('email', true)}
                 />
               </Field>
+
+              {/* Mobile */}
 
               <Field
                 label='Mobile number'
@@ -265,11 +473,13 @@ const CustomerRegister = () => {
                   name='phone'
                   value={form.phone}
                   onChange={handleChange}
-                  placeholder='10-digit number'
+                  placeholder='10-digit mobile number'
                   autoComplete='tel'
-                  className={cls('phone')}
+                  className={cls('phone', true)}
                 />
               </Field>
+
+              {/* Password */}
 
               <Field
                 label='Password'
@@ -284,17 +494,20 @@ const CustomerRegister = () => {
                   onChange={handleChange}
                   placeholder='Minimum 8 characters'
                   autoComplete='new-password'
-                  className={`${cls('password')} pr-11`}
+                  className={`${cls('password', true)} pr-11`}
                 />
+
                 <button
                   type='button'
-                  onClick={() => setShowPassword(s => !s)}
+                  onClick={() => setShowPassword(prev => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                   className='absolute right-3 top-3 text-gray-400 hover:text-red-600'
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </Field>
+
+              {/* Confirm Password */}
 
               <Field
                 label='Confirm password'
@@ -309,23 +522,28 @@ const CustomerRegister = () => {
                   onChange={handleChange}
                   placeholder='Re-enter password'
                   autoComplete='new-password'
-                  className={cls('confirmPassword')}
+                  className={cls('confirmPassword', true)}
                 />
               </Field>
             </div>
           </div>
 
-          {/* ---- Delivery address ---- */}
+          {/* ===================================
+              DELIVERY ADDRESS
+          =================================== */}
+
           <div className='space-y-5'>
             <SectionTitle
               icon={MapPin}
-              title='Delivery address'
-              subtitle='Complete address helps our rider reach you quickly'
+              title='Delivery Address'
+              subtitle='Where should we deliver your meals?'
             />
 
-            <div className='grid gap-5 sm:grid-cols-2'>
+            <div className='grid grid-cols-1 gap-5 sm:grid-cols-2'>
+              {/* House Number */}
+
               <Field
-                label='House / Flat / Building no.'
+                label='House / Flat / Building'
                 icon={Building2}
                 required
                 error={errors.houseNo}
@@ -334,10 +552,12 @@ const CustomerRegister = () => {
                   name='houseNo'
                   value={form.houseNo}
                   onChange={handleChange}
-                  placeholder='e.g. Flat 402, Sai Residency'
-                  className={cls('houseNo')}
+                  placeholder='Enter house or flat number'
+                  className={cls('houseNo', true)}
                 />
               </Field>
+
+              {/* Street */}
 
               <Field
                 label='Street / Area / Locality'
@@ -349,33 +569,37 @@ const CustomerRegister = () => {
                   name='street'
                   value={form.street}
                   onChange={handleChange}
-                  placeholder='e.g. Saheed Nagar'
-                  className={cls('street')}
+                  placeholder='Enter street or area'
+                  className={cls('street', true)}
                 />
               </Field>
 
-              <div className='sm:col-span-2'>
-                <Field label='Landmark' icon={Landmark} error={errors.landmark}>
-                  <input
-                    name='landmark'
-                    value={form.landmark}
-                    onChange={handleChange}
-                    placeholder='e.g. Near City Hospital (optional)'
-                    className={cls('landmark')}
-                  />
-                </Field>
-              </div>
+              {/* Landmark */}
+
+              <Field label='Landmark' icon={Landmark} error={errors.landmark}>
+                <input
+                  name='landmark'
+                  value={form.landmark}
+                  onChange={handleChange}
+                  placeholder='Nearby landmark (optional)'
+                  className={cls('landmark', true)}
+                />
+              </Field>
+
+              {/* City */}
 
               <Field label='City' required error={errors.city}>
                 <input
                   name='city'
                   value={form.city}
                   onChange={handleChange}
-                  placeholder='e.g. Bhubaneswar'
+                  placeholder='Enter your city'
                   autoComplete='address-level2'
-                  className={cls('city', false)}
+                  className={cls('city')}
                 />
               </Field>
+
+              {/* State */}
 
               <Field label='State' required error={errors.state}>
                 <select
@@ -383,16 +607,19 @@ const CustomerRegister = () => {
                   value={form.state}
                   onChange={handleChange}
                   autoComplete='address-level1'
-                  className={cls('state', false)}
+                  className={cls('state')}
                 >
                   <option value=''>Select state</option>
-                  {states.map(s => (
-                    <option key={s} value={s}>
-                      {s}
+
+                  {states.map(state => (
+                    <option key={state} value={state}>
+                      {state}
                     </option>
                   ))}
                 </select>
               </Field>
+
+              {/* PIN Code */}
 
               <Field label='PIN code' required error={errors.pincode}>
                 <input
@@ -401,11 +628,13 @@ const CustomerRegister = () => {
                   name='pincode'
                   value={form.pincode}
                   onChange={handleChange}
-                  placeholder='6-digit PIN'
+                  placeholder='6-digit PIN code'
                   autoComplete='postal-code'
-                  className={cls('pincode', false)}
+                  className={cls('pincode')}
                 />
               </Field>
+
+              {/* Alternate Phone */}
 
               <Field label='Alternate phone' error={errors.altPhone}>
                 <input
@@ -415,28 +644,37 @@ const CustomerRegister = () => {
                   name='altPhone'
                   value={form.altPhone}
                   onChange={handleChange}
-                  placeholder='Optional'
-                  className={cls('altPhone', false)}
+                  placeholder='Optional mobile number'
+                  className={cls('altPhone')}
                 />
               </Field>
             </div>
 
-            {/* Address type */}
+            {/* =================================
+                ADDRESS TYPE
+            ================================= */}
+
             <div>
-              <p className='mb-2 text-sm font-semibold text-[#252525]'>
+              <p className='mb-3 text-sm font-semibold text-gray-700'>
                 Save address as
               </p>
-              <div className='flex flex-wrap gap-2'>
+
+              <div className='grid grid-cols-3 gap-2 sm:flex'>
                 {addressTypes.map(type => (
                   <button
                     key={type}
                     type='button'
-                    onClick={() => setForm(p => ({ ...p, addressType: type }))}
+                    onClick={() =>
+                      setForm(prev => ({
+                        ...prev,
+                        addressType: type
+                      }))
+                    }
                     aria-pressed={form.addressType === type}
-                    className={`rounded-full border px-5 py-2 text-sm font-semibold transition-all ${
+                    className={`rounded-xl border px-3 py-2.5 text-sm font-semibold transition ${
                       form.addressType === type
-                        ? 'border-red-600 bg-red-600 text-white shadow-md shadow-red-600/25'
-                        : 'border-gray-200 bg-white text-[#252525] hover:border-red-400 hover:text-red-600'
+                        ? 'border-red-600 bg-red-600 text-white'
+                        : 'border-gray-200 bg-white text-gray-600 hover:border-red-400'
                     }`}
                   >
                     {type}
@@ -445,20 +683,26 @@ const CustomerRegister = () => {
               </div>
             </div>
 
-            {/* Delivery instructions */}
+            {/* =================================
+                DELIVERY INSTRUCTIONS
+            ================================= */}
+
             <Field label='Delivery instructions'>
               <textarea
                 name='instructions'
                 value={form.instructions}
                 onChange={handleChange}
                 rows={3}
-                placeholder='e.g. Ring the bell twice, leave at the gate (optional)'
-                className={`${inputBase} ${inputOk} resize-none pl-4`}
+                placeholder='Any special delivery instructions? (Optional)'
+                className={`${inputBase} ${inputOk} resize-none`}
               />
             </Field>
           </div>
 
-          {/* ---- Terms ---- */}
+          {/* ===================================
+              TERMS AND CONDITIONS
+          =================================== */}
+
           <div>
             <label className='flex cursor-pointer items-start gap-3 text-sm text-gray-600'>
               <input
@@ -466,8 +710,9 @@ const CustomerRegister = () => {
                 name='acceptTerms'
                 checked={form.acceptTerms}
                 onChange={handleChange}
-                className='mt-0.5 h-4 w-4 shrink-0 accent-red-600'
+                className='mt-1 h-4 w-4 shrink-0 accent-red-600'
               />
+
               <span>
                 I agree to the{' '}
                 <Link
@@ -486,34 +731,68 @@ const CustomerRegister = () => {
                 .
               </span>
             </label>
+
             {errors.acceptTerms && (
-              <p className='mt-1 text-xs font-medium text-red-600'>
+              <p className='mt-2 text-xs font-medium text-red-600'>
                 {errors.acceptTerms}
               </p>
             )}
           </div>
 
-          <button
-            type='submit'
-            disabled={submitting}
-            className='w-full rounded-full bg-gradient-to-r from-red-600 to-orange-500 py-3.5 text-sm font-bold text-white shadow-lg shadow-red-600/30 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-red-600/40 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0'
-          >
-            {submitting ? 'Creating account...' : 'Create account'}
-          </button>
+          {/* ===================================
+              API ERROR
+          =================================== */}
 
-          {/* ---- Login option ---- */}
-          <div className='flex items-center gap-3 text-xs text-gray-400'>
-            <span className='h-px flex-1 bg-gray-200' />
-            Already have an account?
-            <span className='h-px flex-1 bg-gray-200' />
+          {error && (
+            <div className='rounded-xl border border-red-200 bg-red-50 px-4 py-3'>
+              <p className='text-sm font-medium text-red-600'>{error}</p>
+            </div>
+          )}
+
+          {/* ===================================
+              SUBMIT BUTTON
+          =================================== */}
+
+          <div className='space-y-4 border-t border-gray-100 pt-6'>
+            <button
+              type='submit'
+              disabled={loading}
+              className='
+                w-full
+                rounded-xl
+                bg-gradient-to-r
+                from-red-600
+                to-orange-500
+                py-3.5
+                text-sm
+                font-bold
+                text-white
+                shadow-lg
+                shadow-red-600/20
+                transition-all
+                duration-300
+                hover:-translate-y-0.5
+                hover:shadow-xl
+                disabled:cursor-not-allowed
+                disabled:opacity-60
+                sm:rounded-full
+              '
+            >
+              {loading ? 'Creating account...' : 'Create account'}
+            </button>
+
+            {/* LOGIN */}
+
+            <p className='text-center text-sm text-gray-500'>
+              Already have an account?{' '}
+              <Link
+                to='/customer'
+                className='font-bold text-red-600 hover:underline'
+              >
+                Login
+              </Link>
+            </p>
           </div>
-
-          <Link
-            to='/customer'
-            className='block w-full rounded-full border-2 border-red-600 py-3 text-center text-sm font-bold text-red-600 transition-all duration-300 hover:bg-red-600 hover:text-white'
-          >
-            Login
-          </Link>
         </form>
       </div>
     </section>

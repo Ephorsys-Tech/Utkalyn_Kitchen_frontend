@@ -1,43 +1,48 @@
+
 import { configureStore } from "@reduxjs/toolkit";
 
 import {
-    persistReducer,
     persistStore,
+    persistReducer,
 } from "redux-persist";
 
-import createWebStorage from
-    "redux-persist/es/storage/createWebStorage";
+// ======================================
+// REDUX PERSIST STORAGE
+// ======================================
+
+import storageModule from "redux-persist/lib/storage";
+
+// Handle Vite module interop
+const storage = storageModule?.default || storageModule;
+
+// ======================================
+// ROOT REDUCER
+// ======================================
 
 import rootReducer from "./rootReducer";
 
-// =============================================
-// Create Storage
-// =============================================
-
-const storage = createWebStorage("local");
-
-// =============================================
-// Persist Config
-// =============================================
+// ======================================
+// REDUX PERSIST CONFIGURATION
+// ======================================
 
 const persistConfig = {
     key: "root",
     storage,
-    whitelist: ["auth"],
+    whitelist: ["auth", "customerAuth"],
 };
 
-// =============================================
-// Persist Reducer
-// =============================================
+// ======================================
+// PERSISTED REDUCER
+// ======================================
 
 const persistedReducer = persistReducer(
     persistConfig,
     rootReducer
 );
 
-// =============================================
-// Store
-// =============================================
+// ======================================
+// CONFIGURE STORE
+// ======================================
 
 export const store = configureStore({
     reducer: persistedReducer,
@@ -48,9 +53,8 @@ export const store = configureStore({
         }),
 });
 
-// =============================================
-// Persistor
-// =============================================
+// ======================================
+// PERSISTOR
+// ======================================
 
-export const persistor =
-    persistStore(store);
+export const persistor = persistStore(store);
