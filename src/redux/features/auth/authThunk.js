@@ -2,7 +2,6 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import api from "../../services/api";
 
-
 // =============================================
 // ADMIN LOGIN
 // =============================================
@@ -11,16 +10,18 @@ export const loginAdmin = createAsyncThunk(
     "auth/loginAdmin",
     async (credentials, { rejectWithValue }) => {
         try {
-            const { data } = await api.post(
-                "/admin/login",
-                credentials
-            );
+            const { data } = await api.post("/admin/login", credentials);
 
-            return data.data?.admin || data.admin || data.data;
+            // Preserve both admin details and access token
+            const response = data.data || data;
+
+            return {
+                admin: response.admin || response,
+                accessToken: response.accessToken || data.accessToken,
+            };
         } catch (error) {
             return rejectWithValue(
-                error.response?.data?.message ||
-                "Invalid email or password"
+                error.response?.data?.message || "Invalid email or password"
             );
         }
     }
@@ -34,10 +35,9 @@ export const sendForgotPasswordOtp = createAsyncThunk(
     "auth/sendForgotPasswordOtp",
     async (email, { rejectWithValue }) => {
         try {
-            const { data } = await api.post(
-                "/admin/forgot-password",
-                { email }
-            );
+            const { data } = await api.post("/admin/forgot-password", {
+                email,
+            });
 
             return {
                 email,
@@ -45,8 +45,7 @@ export const sendForgotPasswordOtp = createAsyncThunk(
             };
         } catch (error) {
             return rejectWithValue(
-                error.response?.data?.message ||
-                "Unable to send OTP"
+                error.response?.data?.message || "Unable to send OTP"
             );
         }
     }
@@ -60,16 +59,15 @@ export const verifyForgotPasswordOtp = createAsyncThunk(
     "auth/verifyForgotPasswordOtp",
     async ({ email, otp }, { rejectWithValue }) => {
         try {
-            const { data } = await api.post(
-                "/admin/verify-forgot-otp",
-                { email, otp }
-            );
+            const { data } = await api.post("/admin/verify-forgot-otp", {
+                email,
+                otp,
+            });
 
             return data;
         } catch (error) {
             return rejectWithValue(
-                error.response?.data?.message ||
-                "Invalid or expired OTP"
+                error.response?.data?.message || "Invalid or expired OTP"
             );
         }
     }
@@ -86,20 +84,51 @@ export const resetAdminPassword = createAsyncThunk(
         { rejectWithValue }
     ) => {
         try {
+            const { data } = await api.post("/admin/reset-password", {
+                email,
+                newPassword,
+                confirmPassword,
+            });
+
+            return data;
+        } catch (error) {
+            return rejectWithValue(
+                error.response?.data?.message || "Password reset failed"
+            );
+        }
+    }
+);
+
+// =============================================
+// ADMIN LOGOUT
+// =============================================
+
+export const logoutAdmin = createAsyncThunk(
+    "auth/logoutAdmin",
+    async (_, { getState, rejectWithValue }) => {
+        try {
+            // Get access token from Redux
+            const accessToken = getState().auth.accessToken;
+
+            if (!accessToken) {
+                return rejectWithValue("Access token is missing. Please login again.");
+            }
+
+            // Send access token through Authorization header
             const { data } = await api.post(
-                "/admin/reset-password",
+                "/admin/logout",
+                {},
                 {
-                    email,
-                    newPassword,
-                    confirmPassword,
+                    headers: {
+                        Authorization: `Bearer ${accessToken}`,
+                    },
                 }
             );
 
             return data;
         } catch (error) {
             return rejectWithValue(
-                error.response?.data?.message ||
-                "Password reset failed"
+                error.response?.data?.message || "Unable to logout. Please try again."
             );
         }
     }
