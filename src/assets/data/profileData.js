@@ -22,9 +22,19 @@ const profileData = {
     totalMeals: 21,
     mealType: "All Meals",
     status: "Active",
-    startDate: "2026-11-01",
-    endDate: "2026-11-30",
+      startDate: "2026-11-01",
+  endDate: "2026-12-31", 
   },
+  payments: [
+  {
+    id: "payment-1",
+    planName: "Weekly Plan",
+    amount: 899,
+    date: "2026-11-30",
+    status: "Paid",
+    transactionId: "TXN123456",
+  },
+],
 };
 
 export default profileData;
