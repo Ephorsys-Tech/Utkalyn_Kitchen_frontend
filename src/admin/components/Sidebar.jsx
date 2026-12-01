@@ -94,14 +94,8 @@ const AdminSidebar = ({
         </div>
 
         {/* Navigation */}
-        <nav className='custom-scrollbar flex-1 space-y-1 overflow-y-auto px-3 py-5'>
-          <p
-            className={`mb-3 whitespace-nowrap px-3 text-[10px] font-bold uppercase tracking-[1.5px] text-gray-400 transition-opacity duration-200 ${
-              showLabels ? 'opacity-100' : 'opacity-0'
-            }`}
-          >
-            Main Menu
-          </p>
+        <nav className='custom-scrollbar flex-1 space-y-1 overflow-y-auto px-3 py-3'>
+         
 
           {menuItems.map(({ name, path, icon: Icon }) => (
             <NavLink

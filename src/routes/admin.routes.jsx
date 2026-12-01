@@ -5,6 +5,7 @@ import AdminForgotPassword from '../admin/pages/AdminForgotPassword'
 
 import AdminLayout from '../layouts/AdminLayout'
 import AdminDashboard from '../admin/pages/AdminDashboard'
+import AdminCustomers from '../admin/pages/AdminCustomers'
 
 import ProtectedRoute from './protected.routes'
 
@@ -21,6 +22,8 @@ const AdminRoutes = (
     <Route element={<ProtectedRoute />}>
       <Route element={<AdminLayout />}>
         <Route path='dashboard' element={<AdminDashboard />} />
+        <Route path='customers' element={<AdminCustomers />} />
+
       </Route>
     </Route>
   </Route>
