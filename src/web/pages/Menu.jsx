@@ -4,6 +4,7 @@ import { useState } from "react";
 import MenuHero from "../../components/menu/MenuHero";
 import MenuFilterSection from "../../components/menu/MenuFilterSection";
 import MenuGrid from "../../components/menu/MenuGrid";
+import SEO from "../../components/SEO";
 
 const Menu = () => {
   const [search, setSearch] = useState("");
@@ -12,6 +13,11 @@ const Menu = () => {
 
   return (
     <>
+
+      <SEO
+        title="Daily Food Menu | Utkalyn Kitchen"
+        description="Explore the Utkalyn Kitchen daily food menu. Discover fresh vegetarian and non-vegetarian meals, including breakfast, lunch, and dinner options."
+      />
       <MenuHero
         search={search}
         setSearch={setSearch}
