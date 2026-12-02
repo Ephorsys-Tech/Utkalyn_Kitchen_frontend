@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
+import { toast } from 'react-hot-toast'
 
-import { Eye, EyeOff, Lock, Mail, ShieldCheck } from 'lucide-react'
+import { Eye, EyeOff, Lock, Mail } from 'lucide-react'
 
 import { loginAdmin } from '../../redux/features/auth/authThunk'
 
@@ -17,7 +18,7 @@ const AdminLogin = () => {
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
-  const { loading, error } = useSelector(state => state.auth)
+  const { loading } = useSelector(state => state.auth)
 
   const [form, setForm] = useState({
     email: '',
@@ -78,22 +79,31 @@ const AdminLogin = () => {
     setErrors(validationErrors)
 
     if (Object.keys(validationErrors).length > 0) {
+      toast.error('Please enter valid login details.')
       return
     }
 
     try {
-      await dispatch(
+      const result = await dispatch(
         loginAdmin({
           email: form.email.trim(),
           password: form.password
         })
       ).unwrap()
 
+      toast.success(result?.message || 'Admin login successful!')
+
       navigate('/admin/dashboard', {
         replace: true
       })
     } catch (err) {
       console.error('Admin Login Error:', err)
+
+      toast.error(
+        typeof err === 'string'
+          ? err
+          : err?.message || 'Invalid email or password.'
+      )
     }
   }
 
@@ -112,7 +122,6 @@ const AdminLogin = () => {
           {/* Header */}
 
           <div className='flex flex-col items-center text-center'>
-
             <h1 className='mt-5 text-2xl font-extrabold text-[#252525] sm:text-3xl'>
               Admin Login
             </h1>
@@ -125,17 +134,6 @@ const AdminLogin = () => {
           {/* Login Form */}
 
           <form onSubmit={handleSubmit} noValidate className='mt-8 space-y-5'>
-            {/* API Error */}
-
-            {error && (
-              <div
-                role='alert'
-                className='rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700'
-              >
-                {error}
-              </div>
-            )}
-
             {/* Email */}
 
             <div>

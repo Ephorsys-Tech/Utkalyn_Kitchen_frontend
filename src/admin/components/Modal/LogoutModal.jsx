@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { LogOut } from 'lucide-react'
+import toast from 'react-hot-toast'
 
 import { logoutAdmin } from '../../../redux/features/auth/authThunk'
 import Modal from '../../../ui/Modal'
@@ -19,7 +20,9 @@ const LogoutModal = ({ isOpen, onClose }) => {
     try {
       setError('')
 
-      await dispatch(logoutAdmin()).unwrap()
+      const response = await dispatch(logoutAdmin()).unwrap()
+
+      toast.success(response?.message || 'Admin logged out successfully.')
 
       onClose?.()
 
@@ -29,9 +32,13 @@ const LogoutModal = ({ isOpen, onClose }) => {
     } catch (err) {
       console.error('Admin Logout Error:', err)
 
-      setError(
-        typeof err === 'string' ? err : 'Unable to logout. Please try again.'
-      )
+      const errorMessage =
+        typeof err === 'string'
+          ? err
+          : err?.message || 'Unable to logout. Please try again.'
+
+      setError(errorMessage)
+      toast.error(errorMessage)
     }
   }
 
@@ -44,7 +51,6 @@ const LogoutModal = ({ isOpen, onClose }) => {
       closeDisabled={logoutLoading}
     >
       <div className='text-center'>
-
         {/* Confirmation */}
         <h3 className='font-semibold text-gray-800'>
           Are you sure you want to logout?

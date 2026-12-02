@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
+import { toast } from 'react-hot-toast'
 
 import {
   ArrowLeft,
@@ -8,15 +9,13 @@ import {
   EyeOff,
   Lock,
   Mail,
-  ShieldCheck,
-  KeyRound
 } from 'lucide-react'
+
 import {
   sendForgotPasswordOtp,
   verifyForgotPasswordOtp,
-  resetAdminPassword
+  resetPasswordAdmin
 } from '../../redux/features/auth/authThunk'
-
 
 const AdminForgotPassword = () => {
   const dispatch = useDispatch()
@@ -37,6 +36,16 @@ const AdminForgotPassword = () => {
   const [localError, setLocalError] = useState('')
 
   // =========================================
+  // HELPER: ERROR MESSAGE
+  // =========================================
+
+  const showError = (err, fallback) => {
+    const message = typeof err === 'string' ? err : err?.message || fallback
+
+    toast.error(message)
+  }
+
+  // =========================================
   // SEND OTP
   // =========================================
 
@@ -46,14 +55,23 @@ const AdminForgotPassword = () => {
     setLocalError('')
 
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
-      setLocalError('Please enter a valid email address')
+      const message = 'Please enter a valid email address'
+
+      setLocalError(message)
+      toast.error(message)
       return
     }
 
     try {
-      await dispatch(sendForgotPasswordOtp(email.trim())).unwrap()
+      const result = await dispatch(
+        sendForgotPasswordOtp(email.trim())
+      ).unwrap()
+
+      toast.success(result?.message || 'OTP sent successfully.')
     } catch (err) {
-      console.error(err)
+      console.error('Send OTP Error:', err)
+
+      showError(err, 'Unable to send OTP.')
     }
   }
 
@@ -67,19 +85,26 @@ const AdminForgotPassword = () => {
     setLocalError('')
 
     if (!/^\d{6}$/.test(otp)) {
-      setLocalError('Enter a valid 6-digit OTP')
+      const message = 'Enter a valid 6-digit OTP'
+
+      setLocalError(message)
+      toast.error(message)
       return
     }
 
     try {
-      await dispatch(
+      const result = await dispatch(
         verifyForgotPasswordOtp({
           email: resetEmail || email.trim(),
           otp
         })
       ).unwrap()
+
+      toast.success(result?.message || 'OTP verified successfully.')
     } catch (err) {
-      console.error(err)
+      console.error('Verify OTP Error:', err)
+
+      showError(err, 'OTP verification failed.')
     }
   }
 
@@ -93,31 +118,47 @@ const AdminForgotPassword = () => {
     setLocalError('')
 
     if (newPassword.length < 8) {
-      setLocalError('Password must contain at least 8 characters')
+      const message = 'Password must contain at least 8 characters'
+
+      setLocalError(message)
+      toast.error(message)
       return
     }
 
     if (newPassword !== confirmPassword) {
-      setLocalError('Passwords do not match')
+      const message = 'Passwords do not match'
+
+      setLocalError(message)
+      toast.error(message)
       return
     }
 
     try {
-      await dispatch(
-        resetAdminPassword({
+      const result = await dispatch(
+        resetPasswordAdmin({
           email: resetEmail || email.trim(),
           newPassword,
           confirmPassword
         })
       ).unwrap()
 
-      navigate('/admin/login', {
-        replace: true
-      })
+      toast.success(result?.message || 'Password reset successfully!')
+
+      setTimeout(() => {
+        navigate('/admin/login', {
+          replace: true
+        })
+      }, 1000)
     } catch (err) {
-      console.error(err)
+      console.error('Reset Password Error:', err)
+
+      showError(err, 'Password reset failed.')
     }
   }
+
+  // =========================================
+  // UI
+  // =========================================
 
   return (
     <section className='relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-red-600 via-red-700 to-red-900 px-4 py-10'>
@@ -132,15 +173,6 @@ const AdminForgotPassword = () => {
           {/* Header */}
 
           <div className='flex flex-col items-center text-center'>
-            <div className='flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-red-600 to-orange-500 text-white shadow-lg shadow-red-600/30'>
-              {otpVerified ? (
-                <Lock size={30} />
-              ) : otpSent ? (
-                <KeyRound size={30} />
-              ) : (
-                <ShieldCheck size={30} />
-              )}
-            </div>
 
             <h1 className='mt-5 text-2xl font-extrabold text-[#252525] sm:text-3xl'>
               {otpVerified
@@ -303,6 +335,9 @@ const AdminForgotPassword = () => {
                   <button
                     type='button'
                     onClick={() => setShowPassword(prev => !prev)}
+                    aria-label={
+                      showPassword ? 'Hide password' : 'Show password'
+                    }
                     className='absolute right-3 top-3 text-gray-400 hover:text-red-600'
                   >
                     {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -338,6 +373,11 @@ const AdminForgotPassword = () => {
                   <button
                     type='button'
                     onClick={() => setShowConfirmPassword(prev => !prev)}
+                    aria-label={
+                      showConfirmPassword
+                        ? 'Hide confirm password'
+                        : 'Show confirm password'
+                    }
                     className='absolute right-3 top-3 text-gray-400 hover:text-red-600'
                   >
                     {showConfirmPassword ? (
@@ -363,7 +403,7 @@ const AdminForgotPassword = () => {
 
           <div className='mt-7 border-t border-gray-100 pt-5'>
             <Link
-              to='/admin/login'
+              to='/admin'
               className='flex items-center justify-center gap-2 text-sm font-semibold text-gray-600 transition-colors hover:text-red-600'
             >
               <ArrowLeft size={16} />

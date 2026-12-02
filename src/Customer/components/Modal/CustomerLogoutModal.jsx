@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate } from 'react-router-dom'
 import { LogOut } from 'lucide-react'
+import toast from 'react-hot-toast'
 
 import { logoutCustomer } from '../../../redux/features/customerAuth/customerAuthThunk'
 import Modal from '../../../ui/Modal'
@@ -24,7 +25,9 @@ const CustomerLogoutModal = ({ isOpen, onClose }) => {
     try {
       setError('')
 
-      await dispatch(logoutCustomer()).unwrap()
+      const response = await dispatch(logoutCustomer()).unwrap()
+
+      toast.success(response?.message || 'Logged out successfully.')
 
       onClose?.()
 
@@ -34,9 +37,13 @@ const CustomerLogoutModal = ({ isOpen, onClose }) => {
     } catch (err) {
       console.error('Customer Logout Error:', err)
 
-      setError(
-        typeof err === 'string' ? err : 'Unable to logout. Please try again.'
-      )
+      const errorMessage =
+        typeof err === 'string'
+          ? err
+          : err?.message || 'Unable to logout. Please try again.'
+
+      setError(errorMessage)
+      toast.error(errorMessage)
     }
   }
 
@@ -49,7 +56,6 @@ const CustomerLogoutModal = ({ isOpen, onClose }) => {
       closeDisabled={logoutLoading}
     >
       <div className='text-center'>
-
         <h3 className='font-semibold text-gray-800'>
           Are you sure you want to logout?
         </h3>
