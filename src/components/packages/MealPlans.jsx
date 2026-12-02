@@ -2,33 +2,15 @@ import { Link } from "react-router-dom";
 import {
   ArrowRight,
   Check,
-  CalendarDays,
   CalendarRange,
   CalendarCheck,
 } from "lucide-react";
 import { motion } from "framer-motion";
 
 const plans = [
+  
   {
     id: 1,
-    name: "Daily Plan",
-    subtitle: "Fresh meals for a single day.",
-    description:
-      "Perfect for trying our meals or enjoying a convenient meal whenever you need one.",
-    price: "149",
-    duration: "/ day",
-    icon: CalendarDays,
-    features: [
-      "Freshly prepared meals",
-      "Choose your meal preferences",
-      "Convenient daily ordering",
-      "No long-term commitment",
-    ],
-    button: "Choose Daily Plan",
-    popular: false,
-  },
-  {
-    id: 2,
     name: "Weekly Plan",
     subtitle: "Your week, sorted with fresh food.",
     description:
@@ -46,7 +28,7 @@ const plans = [
     popular: true,
   },
   {
-    id: 3,
+    id: 2,
     name: "Monthly Plan",
     subtitle: "Everyday convenience, all month.",
     description:
@@ -130,7 +112,7 @@ const MealPlans = () => {
                   {plan.subtitle}
                 </p>
 
-                <p className="mt-4 min-h-[72px] text-sm leading-7 text-gray-500">
+                <p className="mt-4 min-h-18 text-sm leading-7 text-gray-500">
                   {plan.description}
                 </p>
 

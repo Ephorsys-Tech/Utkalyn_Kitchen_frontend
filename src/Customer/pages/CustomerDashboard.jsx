@@ -19,12 +19,16 @@ import {
   CreditCard,
   Receipt,
   IndianRupee,
+  LogOut,
+  Activity,
+  Dot,
 } from "lucide-react";
 
 import profileData from "../../assets/data/profileData";
 import MealConfirmation from "../../components/Modals/MealConfirmation";
 import Modal from "../../ui/Modal";
 import SEO from "../../components/SEO";
+import CustomerLogoutModal from "../components/Modal/CustomerLogoutModal";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 12 },
@@ -327,31 +331,20 @@ const Profile = () => {
       icon: Wallet,
     },
   ];
-
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const handleCloseLogoutModal = () => {
+    setShowLogoutModal(false);
+  };
   return (
     <main className="min-h-screen bg-[#FAF7F0] px-4 pb-28 pt-8 sm:px-8 sm:pt-10 lg:px-14 xl:px-20">
-       <SEO
-  title="My Profile | Utkalyn Kitchen"
-  description="Manage your Utkalyn Kitchen profile, meal subscription, cancellation calendar and payment history."
-  noIndex={true}
-/>
-      <div className="mx-auto w-full max-w-[1600px]">
+      <SEO
+        title="My Profile | Utkalyn Kitchen"
+        description="Manage your Utkalyn Kitchen profile, meal subscription, cancellation calendar and payment history."
+        noIndex={true}
+      />
+      <div className="mx-auto w-full max-w-[1600px] pt-12">
 
-        {/* PAGE HEADING */}
-        <motion.div
-          initial="hidden"
-          animate="visible"
-          variants={fadeUp}
-          className="mb-5 sm:mb-7"
-        >
-          <h1 className="text-xl font-extrabold tracking-tight text-red-700 sm:text-3xl">
-            My Profile
-          </h1>
 
-          <p className="mt-1 text-xs text-gray-500 sm:mt-2 sm:text-sm">
-            Manage your account, subscription and payments.
-          </p>
-        </motion.div>
 
         {/* PROFILE DETAILS */}
         <motion.section
@@ -394,9 +387,24 @@ const Profile = () => {
                 </p>
               </div>
 
-              <span className="shrink-0 rounded-full bg-amber-400 px-2.5 py-1.5 text-[9px] font-bold text-red-950 sm:px-3 sm:text-xs">
-                {subscription.status || "Active"}
-              </span>
+              <div className="flex shrink-0 flex-col items-center gap-2">
+                {/* Active Status */}
+                <span className="inline-flex items-center gap-3 rounded-full bg-amber-300 px-3 py-1.5 text-[10px] font-bold text-red-950 shadow-sm ring-1 ring-white/20 sm:text-xs">
+                  <span className="h-1.5 w-1.5 rounded-full bg-red-800 ring-2 ring-red-800/15" />
+                  {subscription.status || "Active"}
+                </span>
+
+                {/* Mobile Logout */}
+                <button
+                  type="button"
+                  onClick={() => setShowLogoutModal(true)}
+                  aria-label="Logout"
+                  className="flex items-center justify-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-3 py-1.5 text-[10px] font-semibold text-white shadow-sm transition-all duration-200 hover:border-white hover:bg-white hover:text-red-700 active:scale-95 sm:hidden"
+                >
+                  <LogOut size={13} strokeWidth={2.2} />
+                  Logout
+                </button>
+              </div>
             </div>
           </div>
 
@@ -440,31 +448,30 @@ const Profile = () => {
           </div>
         </motion.section>
 
-      {/* THREE TABS */}
-<div className="mt-2 grid grid-cols-3 gap-2 sm:mt-7 sm:gap-3">
-  {tabs.map(({ id, label, icon: Icon }) => {
-    const isActive = activeTab === id;
+        {/* THREE TABS */}
+        <div className="mt-2 grid grid-cols-3 gap-2 sm:mt-7 sm:gap-3">
+          {tabs.map(({ id, label, icon: Icon }) => {
+            const isActive = activeTab === id;
 
-    return (
-      <button
-        key={id}
-        type="button"
-        onClick={() => setActiveTab(id)}
-        className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-lg border px-1 py-1 transition-all duration-200 sm:min-h-[62px] sm:flex-row sm:gap-2 sm:rounded-xl sm:px-3 ${
-          isActive
-            ? "border-red-700 bg-gradient-to-br from-red-600 to-red-900 text-white shadow-sm"
-            : "border-gray-100 bg-white text-gray-500 hover:border-red-200 hover:text-red-700"
-        }`}
-      >
-        <Icon size={16} className="sm:h-[17px] sm:w-[17px]" />
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setActiveTab(id)}
+                className={`flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-lg border px-1 py-1 transition-all duration-200 sm:min-h-[62px] sm:flex-row sm:gap-2 sm:rounded-xl sm:px-3 ${isActive
+                    ? "border-red-700 bg-gradient-to-br from-red-600 to-red-900 text-white shadow-sm"
+                    : "border-gray-100 bg-white text-gray-500 hover:border-red-200 hover:text-red-700"
+                  }`}
+              >
+                <Icon size={16} className="sm:h-[17px] sm:w-[17px]" />
 
-        <span className="text-[9px] font-bold sm:text-xs">
-          {label}
-        </span>
-      </button>
-    );
-  })}
-</div>
+                <span className="text-[9px] font-bold sm:text-xs">
+                  {label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
 
         {/* TAB CONTENT */}
         <AnimatePresence mode="wait">
@@ -584,6 +591,48 @@ const Profile = () => {
                       Click any upcoming date to open meal cancellation.
                     </p>
                   </div>
+                   
+                  {/* MEAL SUMMARY */}
+<div className="mt-3 grid grid-cols-3 gap-2 sm:mt-5 sm:gap-3">
+  {/* Completed */}
+  <div className="rounded-xl border border-green-100 bg-white p-2 sm:p-3">
+    <div className="flex h-6 w-6 items-center justify-center rounded-md bg-green-50 text-green-600 sm:h-8 sm:w-8">
+      <Check size={14} />
+    </div>
+    <p className="mt-1.5 text-[9px] font-medium text-gray-500 sm:text-xs">
+      Completed
+    </p>
+    <p className="text-base font-extrabold text-[#242424] sm:text-lg">
+      {completedCount}
+    </p>
+  </div>
+
+  {/* Cancelled */}
+  <div className="rounded-xl border border-red-100 bg-white p-2 sm:p-3">
+    <div className="flex h-6 w-6 items-center justify-center rounded-md bg-red-50 text-red-600 sm:h-8 sm:w-8">
+      <X size={14} />
+    </div>
+    <p className="mt-1.5 text-[9px] font-medium text-gray-500 sm:text-xs">
+      Cancelled
+    </p>
+    <p className="text-base font-extrabold text-[#242424] sm:text-lg">
+      {cancelledCount}
+    </p>
+  </div>
+
+  {/* Remaining */}
+  <div className="rounded-xl border border-amber-100 bg-white p-2 sm:p-3">
+    <div className="flex h-6 w-6 items-center justify-center rounded-md bg-amber-50 text-amber-600 sm:h-8 sm:w-8">
+      <Utensils size={14} />
+    </div>
+    <p className="mt-1.5 text-[9px] font-medium text-gray-500 sm:text-xs">
+      Remaining
+    </p>
+    <p className="text-base font-extrabold text-[#242424] sm:text-lg">
+      {remainingMeals}
+    </p>
+  </div>
+</div>
 
                   <div className="flex items-center justify-between gap-3 rounded-xl border border-gray-100 bg-[#FAF7F0] p-1.5 sm:justify-center">
                     <button
@@ -631,19 +680,7 @@ const Profile = () => {
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-1.5">
-                      <span className="h-5 w-5 rounded border border-gray-200 bg-[#FAF7F0]" />
-                      <span className="text-[10px] text-gray-600 sm:text-xs">
-                        Upcoming
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-1.5">
-                      <span className="h-5 w-5 rounded border-2 border-red-500 bg-white" />
-                      <span className="text-[10px] text-gray-600 sm:text-xs">
-                        Today
-                      </span>
-                    </div>
+                   
                   </div>
 
                   {/* WEEKDAYS AND DATES */}
@@ -681,14 +718,14 @@ const Profile = () => {
                           onClick={() => handleDateClick(day)}
                           aria-label={`${date}, ${status}`}
                           className={`relative flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-lg border p-1 transition sm:min-h-[76px] sm:rounded-xl sm:gap-2 ${status === "cancelled"
-                              ? "border-red-200 bg-red-50 text-red-600"
-                              : status === "completed"
-                                ? "border-green-100 bg-green-50/70 text-green-700"
-                                : isToday && withinPlan
-                                  ? "border-2 border-red-500 bg-red-50/50 text-red-700"
-                                  : status === "upcoming"
-                                    ? "border-gray-100 bg-[#FAF7F0] text-[#242424] hover:border-red-300 hover:bg-red-50"
-                                    : "border-gray-100 bg-gray-50/60 text-gray-300"
+                            ? "border-red-200 bg-red-50 text-red-600"
+                            : status === "completed"
+                              ? "border-green-100 bg-green-50/70 text-green-700"
+                              : isToday && withinPlan
+                                ? "border-2 border-red-500 bg-red-50/50 text-red-700"
+                                : status === "upcoming"
+                                  ? "border-gray-100 bg-[#FAF7F0] text-[#242424] hover:border-red-300 hover:bg-red-50"
+                                  : "border-gray-100 bg-gray-50/60 text-gray-300"
                             } ${isClickable
                               ? "cursor-pointer hover:-translate-y-0.5"
                               : "cursor-default"
@@ -743,44 +780,7 @@ const Profile = () => {
                     </p>
                   </div>
 
-                  {/* MEAL SUMMARY */}
-                  <div className="mt-4 grid grid-cols-3 gap-2 sm:mt-6 sm:gap-4">
-                    <div className="rounded-xl border border-gray-100 bg-white p-2.5 sm:p-4">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-green-50 text-green-600 sm:h-10 sm:w-10">
-                        <Check size={17} />
-                      </div>
-                      <p className="mt-2 text-[9px] text-gray-500 sm:text-xs">
-                        Completed
-                      </p>
-                      <p className="mt-0.5 text-lg font-extrabold text-[#242424] sm:text-xl">
-                        {completedCount}
-                      </p>
-                    </div>
-
-                    <div className="rounded-xl border border-gray-100 bg-white p-2.5 sm:p-4">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 text-red-600 sm:h-10 sm:w-10">
-                        <X size={17} />
-                      </div>
-                      <p className="mt-2 text-[9px] text-gray-500 sm:text-xs">
-                        Cancelled
-                      </p>
-                      <p className="mt-0.5 text-lg font-extrabold text-[#242424] sm:text-xl">
-                        {cancelledCount}
-                      </p>
-                    </div>
-
-                    <div className="rounded-xl border border-gray-100 bg-white p-2.5 sm:p-4">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600 sm:h-10 sm:w-10">
-                        <Utensils size={17} />
-                      </div>
-                      <p className="mt-2 text-[9px] text-gray-500 sm:text-xs">
-                        Remaining
-                      </p>
-                      <p className="mt-0.5 text-lg font-extrabold text-[#242424] sm:text-xl">
-                        {remainingMeals}
-                      </p>
-                    </div>
-                  </div>
+                
                 </div>
               </section>
             )}
@@ -848,12 +848,12 @@ const Profile = () => {
 
                             <span
                               className={`rounded-full px-2.5 py-1 text-[9px] font-bold ${String(payment.status || "").toLowerCase() ===
-                                  "paid"
-                                  ? "bg-green-50 text-green-700"
-                                  : String(payment.status || "").toLowerCase() ===
-                                    "pending"
-                                    ? "bg-amber-50 text-amber-700"
-                                    : "bg-red-50 text-red-700"
+                                "paid"
+                                ? "bg-green-50 text-green-700"
+                                : String(payment.status || "").toLowerCase() ===
+                                  "pending"
+                                  ? "bg-amber-50 text-amber-700"
+                                  : "bg-red-50 text-red-700"
                                 }`}
                             >
                               {payment.status || "Unknown"}
@@ -931,6 +931,11 @@ const Profile = () => {
           </motion.div>
         )}
       </AnimatePresence>
+      {/* CUSTOMER LOGOUT MODAL */}
+      <CustomerLogoutModal
+        isOpen={showLogoutModal}
+        onClose={handleCloseLogoutModal}
+      />
     </main>
   );
 };
