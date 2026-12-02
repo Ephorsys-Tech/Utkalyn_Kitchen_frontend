@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
@@ -104,64 +105,82 @@ const CustomerResetPassword = () => {
 
   if (!identifier || !resetToken) {
     return (
-      <section className='min-h-screen bg-[#FAF7F0] px-4 pb-28 pt-28 sm:pb-16'>
-        <div className='mx-auto max-w-xl rounded-3xl bg-white p-8 text-center shadow-xl'>
-          <h2 className='text-xl font-bold text-gray-900'>
-            Verification session expired
-          </h2>
+      <section className='min-h-screen bg-[#FAF7F0] px-4 pb-16 pt-28 sm:px-6 sm:pt-32 lg:px-8'>
+        <div className='mx-auto max-w-xl overflow-hidden rounded-3xl border border-[#E9E1D6] bg-white shadow-[0_12px_45px_rgba(36,36,36,0.07)]'>
+          <div className='h-1.5 bg-gradient-to-r from-[#B91C1C] via-[#F4C542] to-[#D94822]' />
 
-          <p className='mt-2 text-sm text-gray-500'>
-            Please verify your OTP again before resetting your password.
-          </p>
+          <div className='px-6 py-10 text-center sm:px-10 sm:py-12'>
+            <div className='mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#B91C1C] text-[#F4C542]'>
+              <KeyRound size={26} />
+            </div>
 
-          <Link
-            to='/customer/forgot-password'
-            className='mt-6 inline-block rounded-xl bg-gradient-to-r from-red-600 to-orange-500 px-6 py-3 font-bold text-white'
-          >
-            Start Again
-          </Link>
+            <h2 className='text-xl font-extrabold text-[#242424] sm:text-2xl'>
+              Verification session expired
+            </h2>
+
+            <p className='mx-auto mt-3 max-w-sm text-sm leading-6 text-gray-500'>
+              Please verify your OTP again before resetting your password.
+            </p>
+
+            <Link
+              to='/customer/forgot-password'
+              className='mt-7 inline-flex h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#B91C1C] to-[#D94822] px-7 text-sm font-bold text-white shadow-md shadow-red-900/10 transition hover:-translate-y-0.5'
+            >
+              Start Again
+            </Link>
+          </div>
         </div>
       </section>
     )
   }
 
   return (
-    <section className='min-h-screen bg-[#FAF7F0] px-4 pb-28 pt-28 sm:px-8 sm:pb-16 lg:px-14 xl:px-20'>
-      <div className='mx-auto max-w-5xl'>
-        <div className='rounded-3xl border border-gray-100 bg-white p-6 shadow-xl shadow-gray-200/50 sm:p-10 lg:p-14'>
-          <div className='mx-auto max-w-xl'>
+    <section className='min-h-screen bg-[#FAF7F0] px-4 pb-16 pt-28 sm:px-6 sm:pt-32 lg:px-8'>
+      <div className='mx-auto max-w-xl overflow-hidden rounded-3xl border border-[#E9E1D6] bg-white shadow-[0_12px_45px_rgba(36,36,36,0.07)]'>
+
+        {/* Top Accent */}
+        <div className='h-1.5 bg-gradient-to-r from-[#B91C1C] via-[#F4C542] to-[#D94822]' />
+
+        <div className='p-6 sm:p-9'>
+          <div className='mx-auto max-w-md'>
+
+            {/* Back Link */}
             <Link
               to='/customer/forgot-password-otp'
               state={{ identifier }}
-              className='mb-8 inline-flex items-center gap-2 text-sm font-semibold text-gray-500 hover:text-red-600'
+              className='mb-7 inline-flex items-center gap-2 text-sm font-semibold text-gray-500 transition-colors hover:text-[#B91C1C]'
             >
               <ArrowLeft size={17} />
               Back
             </Link>
 
+            {/* Header */}
             <div className='mb-8 text-center'>
-              <div className='mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-red-600 to-orange-500 text-white shadow-lg shadow-red-200'>
-                <KeyRound size={30} />
+              <div className='mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#B91C1C] text-[#F4C542] shadow-sm'>
+                <KeyRound size={27} />
               </div>
 
-              <h1 className='text-3xl font-extrabold text-gray-900 sm:text-4xl'>
+              <h1 className='text-2xl font-extrabold tracking-tight text-[#242424] sm:text-3xl'>
                 Reset Password
               </h1>
 
-              <p className='mt-3 text-sm leading-6 text-gray-500 sm:text-base'>
+              <p className='mt-2 text-sm leading-6 text-gray-500'>
                 Create a new password for your account.
               </p>
             </div>
 
+            {/* Form */}
             <form onSubmit={handleSubmit} className='space-y-5'>
+
+              {/* New Password */}
               <div>
-                <label className='mb-2 block text-sm font-semibold text-gray-700'>
+                <label className='mb-2 block text-sm font-bold text-[#242424]'>
                   New Password
                 </label>
 
                 <div className='relative'>
                   <LockKeyhole
-                    size={19}
+                    size={18}
                     className='absolute left-4 top-1/2 -translate-y-1/2 text-gray-400'
                   />
 
@@ -171,15 +190,15 @@ const CustomerResetPassword = () => {
                     value={formData.password}
                     onChange={handleChange}
                     placeholder='Enter new password'
-                    className='w-full rounded-xl border border-gray-200 bg-gray-50 py-3.5 pl-12 pr-12 text-sm outline-none transition focus:border-red-500 focus:ring-4 focus:ring-red-100'
+                    className='h-12 w-full rounded-xl border border-[#E8E1D7] bg-[#FFFEFC] pl-11 pr-12 text-sm text-[#242424] outline-none transition placeholder:text-gray-400 focus:border-[#B91C1C] focus:ring-4 focus:ring-red-100/70'
                   />
 
                   <button
                     type='button'
                     onClick={() => setShowPassword(!showPassword)}
-                    className='absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-600'
+                    className='absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition-colors hover:text-[#B91C1C]'
                   >
-                    {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
                 </div>
 
@@ -188,14 +207,15 @@ const CustomerResetPassword = () => {
                 </p>
               </div>
 
+              {/* Confirm Password */}
               <div>
-                <label className='mb-2 block text-sm font-semibold text-gray-700'>
+                <label className='mb-2 block text-sm font-bold text-[#242424]'>
                   Confirm New Password
                 </label>
 
                 <div className='relative'>
                   <LockKeyhole
-                    size={19}
+                    size={18}
                     className='absolute left-4 top-1/2 -translate-y-1/2 text-gray-400'
                   />
 
@@ -205,33 +225,35 @@ const CustomerResetPassword = () => {
                     value={formData.confirmPassword}
                     onChange={handleChange}
                     placeholder='Confirm new password'
-                    className='w-full rounded-xl border border-gray-200 bg-gray-50 py-3.5 pl-12 pr-12 text-sm outline-none transition focus:border-red-500 focus:ring-4 focus:ring-red-100'
+                    className='h-12 w-full rounded-xl border border-[#E8E1D7] bg-[#FFFEFC] pl-11 pr-12 text-sm text-[#242424] outline-none transition placeholder:text-gray-400 focus:border-[#B91C1C] focus:ring-4 focus:ring-red-100/70'
                   />
 
                   <button
                     type='button'
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className='absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-600'
+                    className='absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition-colors hover:text-[#B91C1C]'
                   >
                     {showConfirmPassword ? (
-                      <EyeOff size={19} />
+                      <EyeOff size={18} />
                     ) : (
-                      <Eye size={19} />
+                      <Eye size={18} />
                     )}
                   </button>
                 </div>
               </div>
 
+              {/* Error Message */}
               {(validationError || error) && (
-                <p className='rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600'>
+                <p className='rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-600'>
                   {validationError || error}
                 </p>
               )}
 
+              {/* Submit Button */}
               <button
                 type='submit'
                 disabled={loading}
-                className='flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-500 px-6 py-3.5 font-bold text-white shadow-lg shadow-red-200 transition hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-60'
+                className='flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#B91C1C] to-[#D94822] px-6 text-sm font-bold text-white shadow-md shadow-red-900/15 transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-60'
               >
                 {loading ? 'Resetting...' : 'Reset Password'}
 
@@ -239,15 +261,19 @@ const CustomerResetPassword = () => {
               </button>
             </form>
 
-            <p className='mt-8 text-center text-sm text-gray-500'>
-              Remember your password?{' '}
-              <Link
-                to='/customer'
-                className='font-bold text-red-600 hover:text-orange-600'
-              >
-                Login Now
-              </Link>
-            </p>
+            {/* Footer */}
+            <div className='mt-7 rounded-xl bg-[#FAF7F0] px-4 py-3.5 text-center'>
+              <p className='text-sm text-gray-600'>
+                Remember your password?{' '}
+                <Link
+                  to='/customer'
+                  className='font-bold text-[#B91C1C] transition-colors hover:text-[#D94822]'
+                >
+                  Login Now
+                </Link>
+              </p>
+            </div>
+
           </div>
         </div>
       </div>

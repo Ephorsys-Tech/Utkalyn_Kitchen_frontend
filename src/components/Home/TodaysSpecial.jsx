@@ -94,7 +94,7 @@ const TodaysSpecial = () => {
 
               {/* Price */}
               <div className="flex justify-end">
-                <span className="text-lg font-extrabold text-black">
+                <span className="text-lg font-extrabold text-white">
                   ₹ {food.price}
                 </span>
               </div>

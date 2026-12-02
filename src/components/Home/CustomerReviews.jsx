@@ -99,12 +99,12 @@ const CustomerReviews = () => {
       </motion.div>
 
       {/* Carousel */}
-      <div className="relative">
+      <div className="relative ">
 
         {/* Review Cards */}
         <div
           ref={sliderRef}
-          className="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth pb-5 pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden "
         >
           {reviews.map((review, index) => (
             <motion.div
@@ -121,7 +121,7 @@ const CustomerReviews = () => {
               {/* Quote and Rating */}
               <div>
                 <div className="flex items-center justify-between">
-                  <div className="flex gap-1 text-red-600">
+                  <div className="flex gap-1 text-yellow-400">
                     {[...Array(5)].map((_, starIndex) => (
                       <Star
                         key={starIndex}
@@ -174,7 +174,7 @@ const CustomerReviews = () => {
             type="button"
             onClick={() => slide(-1)}
             aria-label="Previous reviews"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-red-200 bg-white text-red-600 transition-all duration-300 hover:border-red-600 hover:bg-red-600 hover:text-white"
+            className="flex h-11 w-11 items-center justify-center rounded-full border border-red-200 bg-white text-red-600 transition-all duration-300 hover:border-red-600 hover:bg-red-600 hover:text-white cursor-pointer"
           >
             <ChevronLeft size={21} />
           </button>
@@ -183,7 +183,7 @@ const CustomerReviews = () => {
             type="button"
             onClick={() => slide(1)}
             aria-label="Next reviews"
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-red-600 text-white shadow-md shadow-red-200 transition-all duration-300 hover:bg-red-700 hover:shadow-lg"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-red-600 text-white shadow-md shadow-red-200 transition-all duration-300 hover:bg-red-700 hover:shadow-lg cursor-pointer"
           >
             <ChevronRight size={21} />
           </button>

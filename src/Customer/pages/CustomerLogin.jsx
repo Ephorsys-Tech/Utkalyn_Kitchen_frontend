@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
@@ -11,11 +12,13 @@ import { clearCustomerError } from '../../redux/features/customerAuth/customerAu
 // =============================================
 
 const inputBase =
-  'w-full rounded-xl border bg-white py-3 pl-11 pr-4 text-sm text-gray-800 outline-none transition-all placeholder:text-gray-400 focus:ring-2'
+  'h-12 w-full rounded-xl border bg-[#FFFEFC] py-3 pl-11 pr-4 text-sm text-[#242424] outline-none transition-all duration-200 placeholder:text-gray-400 focus:ring-4'
 
-const inputOk = 'border-gray-200 focus:border-red-500 focus:ring-red-100'
+const inputOk =
+  'border-[#E8E1D7] focus:border-[#B91C1C] focus:ring-red-600/10'
 
-const inputErr = 'border-red-500 focus:border-red-500 focus:ring-red-100'
+const inputErr =
+  'border-red-500 focus:border-red-500 focus:ring-red-100'
 
 // =============================================
 // NORMALIZE INDIAN MOBILE NUMBER
@@ -204,47 +207,49 @@ const CustomerLogin = () => {
   return (
     <section
       className='
-      min-h-screen
-      bg-gray-50
-      px-3
-      pt-28
-      pb-28
-      sm:px-6
-      sm:pt-28
-      sm:pb-16
-      lg:px-10
-    '
+        min-h-screen
+        bg-[#FAF7F0]
+        px-4
+        pt-28
+        pb-16
+        sm:px-6
+        sm:pt-32
+        lg:px-8
+      '
     >
       <div
         className='
-        mx-auto
-        w-full
-        max-w-5xl
-        overflow-hidden
-        rounded-2xl
-        border
-        border-gray-100
-        bg-white
-        shadow-sm
-        sm:rounded-3xl
-      '
+          mx-auto
+          w-full
+          max-w-xl
+          overflow-hidden
+          rounded-2xl
+          border
+          border-[#E9E1D6]
+          bg-white
+          shadow-[0_12px_45px_rgba(36,36,36,0.07)]
+          sm:rounded-3xl
+        '
       >
+        {/* TOP ACCENT */}
+        <div className='h-1 w-full bg-gradient-to-r from-[#B91C1C] via-[#F4C542] to-[#B91C1C]' />
+
         {/* =====================================
             HEADER
         ===================================== */}
 
-        <div className='border-b border-gray-100 px-5 py-6 sm:px-8 sm:py-8 lg:px-10'>
+        <div className='border-b border-[#F0EBE3] bg-white px-6 py-6 sm:px-9 sm:py-7'>
           <div className='flex items-center gap-3'>
-            <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600'>
-              <UtensilsCrossed size={23} />
+            <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#B91C1C] text-[#F4C542] shadow-sm'>
+              <UtensilsCrossed size={21} strokeWidth={2.2} />
             </div>
 
-            <div>
-              <h1 className='text-xl font-extrabold text-gray-900 sm:text-2xl'>
+            <div className='min-w-0'>
+              <h1 className='text-xl font-extrabold tracking-tight text-[#242424] sm:text-2xl'>
                 Welcome Back
               </h1>
 
-              <p className='mt-1 text-xs text-gray-500 sm:text-sm'>
+              <p className='mt-1 text-xs leading-5 text-[#898176] sm:text-sm'>
                 Login to manage your meals and subscriptions.
               </p>
             </div>
@@ -258,16 +263,16 @@ const CustomerLogin = () => {
         <form
           onSubmit={handleSubmit}
           noValidate
-          className='mx-auto flex w-full max-w-2xl flex-col space-y-6 px-5 py-7 sm:px-8 sm:py-10'
+          className='mx-auto flex w-full flex-col space-y-5 px-6 py-7 sm:space-y-6 sm:px-9 sm:py-9'
         >
           {/* FORM HEADING */}
 
           <div>
-            <h2 className='text-xl font-bold text-gray-900 sm:text-2xl'>
+            <h2 className='text-lg font-extrabold tracking-tight text-[#242424] sm:text-xl'>
               Login to your account
             </h2>
 
-            <p className='mt-1 text-sm text-gray-500'>
+            <p className='mt-1 text-xs leading-5 text-[#898176] sm:text-sm'>
               Enter your registered email or mobile number.
             </p>
           </div>
@@ -279,16 +284,16 @@ const CustomerLogin = () => {
           <div>
             <label
               htmlFor='identifier'
-              className='mb-2 block text-sm font-semibold text-gray-700'
+              className='mb-2 block text-xs font-bold text-[#39332D] sm:text-sm'
             >
               Email or mobile number
-              <span className='ml-1 text-red-600'>*</span>
+              <span className='ml-1 text-[#B91C1C]'>*</span>
             </label>
 
             <div className='relative'>
               <User
                 size={18}
-                className='pointer-events-none absolute left-3.5 top-3.5 text-gray-400'
+                className='pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A49B90]'
               />
 
               <input
@@ -318,15 +323,15 @@ const CustomerLogin = () => {
             <div className='mb-2 flex items-center justify-between gap-2'>
               <label
                 htmlFor='password'
-                className='text-sm font-semibold text-gray-700'
+                className='text-xs font-bold text-[#39332D] sm:text-sm'
               >
                 Password
-                <span className='ml-1 text-red-600'>*</span>
+                <span className='ml-1 text-[#B91C1C]'>*</span>
               </label>
 
               <Link
                 to='/customer/forgot-password'
-                className='text-xs font-semibold text-red-600 hover:underline sm:text-sm'
+                className='text-[11px] font-bold text-[#B91C1C] transition-colors hover:text-[#8F1717] hover:underline sm:text-xs'
               >
                 Forgot password?
               </Link>
@@ -335,7 +340,7 @@ const CustomerLogin = () => {
             <div className='relative'>
               <Lock
                 size={18}
-                className='pointer-events-none absolute left-3.5 top-3.5 text-gray-400'
+                className='pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A49B90]'
               />
 
               <input
@@ -353,7 +358,7 @@ const CustomerLogin = () => {
                 type='button'
                 onClick={() => setShowPassword(prev => !prev)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className='absolute right-3 top-3 text-gray-400 transition hover:text-red-600'
+                className='absolute right-3 top-1/2 -translate-y-1/2 text-[#A49B90] transition-colors hover:text-[#B91C1C]'
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
@@ -372,7 +377,9 @@ const CustomerLogin = () => {
 
           {error && (
             <div className='rounded-xl border border-red-200 bg-red-50 px-4 py-3'>
-              <p className='text-sm font-medium text-red-600'>{error}</p>
+              <p className='text-xs font-medium leading-5 text-red-700 sm:text-sm'>
+                {error}
+              </p>
             </div>
           )}
 
@@ -380,13 +387,13 @@ const CustomerLogin = () => {
               REMEMBER ME
           =================================== */}
 
-          <label className='flex cursor-pointer items-center gap-3 text-sm text-gray-600'>
+          <label className='flex cursor-pointer items-center gap-2.5 text-xs font-medium text-[#625B53] sm:text-sm'>
             <input
               type='checkbox'
               name='remember'
               checked={form.remember}
               onChange={handleChange}
-              className='h-4 w-4 accent-red-600'
+              className='h-4 w-4 rounded accent-[#B91C1C]'
             />
             Keep me logged in
           </label>
@@ -399,24 +406,25 @@ const CustomerLogin = () => {
             type='submit'
             disabled={loading}
             className='
+              flex
+              h-12
               w-full
+              items-center
+              justify-center
               rounded-xl
               bg-gradient-to-r
-              from-red-600
-              to-orange-500
-              py-3.5
+              from-[#B91C1C]
+              to-[#D94822]
               text-sm
               font-bold
               text-white
-              shadow-lg
-              shadow-red-600/20
+              shadow-[0_5px_15px_rgba(185,28,28,0.18)]
               transition-all
-              duration-300
+              duration-200
               hover:-translate-y-0.5
-              hover:shadow-xl
+              hover:shadow-[0_8px_20px_rgba(185,28,28,0.24)]
               disabled:cursor-not-allowed
               disabled:opacity-60
-              sm:rounded-full
             '
           >
             {loading ? 'Logging in...' : 'Login'}
@@ -426,30 +434,31 @@ const CustomerLogin = () => {
               REGISTER OPTION
           =================================== */}
 
-          <div className='flex items-center gap-3 text-xs text-gray-400'>
-            <span className='h-px flex-1 bg-gray-200' />
+          <div className='flex items-center gap-3 text-xs text-[#A49B90]'>
+            <span className='h-px flex-1 bg-[#EAE4DA]' />
             Don't have an account?
-            <span className='h-px flex-1 bg-gray-200' />
+            <span className='h-px flex-1 bg-[#EAE4DA]' />
           </div>
 
           <Link
             to='/customer/register'
             className='
-              block
+              flex
+              h-12
               w-full
+              items-center
+              justify-center
               rounded-xl
-              border-2
-              border-red-600
-              py-3
-              text-center
+              border
+              border-[#B91C1C]
+              bg-white
               text-sm
               font-bold
-              text-red-600
+              text-[#B91C1C]
               transition-all
-              duration-300
-              hover:bg-red-600
+              duration-200
+              hover:bg-[#B91C1C]
               hover:text-white
-              sm:rounded-full
             '
           >
             Create New Account
@@ -459,18 +468,18 @@ const CustomerLogin = () => {
               TERMS & PRIVACY
           =================================== */}
 
-          <p className='text-center text-xs leading-6 text-gray-500'>
+          <p className='text-center text-[11px] leading-5 text-[#898176] sm:text-xs'>
             By logging in, you agree to our{' '}
             <Link
               to='/terms'
-              className='font-semibold text-red-600 hover:underline'
+              className='font-bold text-[#B91C1C] hover:underline'
             >
               Terms
             </Link>{' '}
             and{' '}
             <Link
               to='/privacy'
-              className='font-semibold text-red-600 hover:underline'
+              className='font-bold text-[#B91C1C] hover:underline'
             >
               Privacy Policy
             </Link>
