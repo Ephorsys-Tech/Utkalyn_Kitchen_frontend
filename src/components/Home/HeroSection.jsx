@@ -16,7 +16,7 @@ const fadeUp = {
 
 const HeroSection = () => {
   return (
-    <section className="relative isolate min-h-[100svh] overflow-hidden bg-white lg:h-[100svh] lg:min-h-[580px]">
+    <section className="relative isolate min-h-[85svh] overflow-hidden bg-white lg:h-[89svh] lg:min-h-[570px]">
 
       {/* Top Right Red Background Shape */}
       <div

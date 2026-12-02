@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
@@ -85,9 +86,9 @@ const initialForm = {
 // =============================================
 
 const inputBase =
-  'w-full min-w-0 rounded-xl border bg-white py-3 pl-4 pr-4 text-sm text-gray-800 outline-none transition-all placeholder:text-gray-400 focus:ring-2'
+  'h-12 w-full min-w-0 rounded-xl border bg-[#FFFEFC] py-3 pl-4 pr-4 text-sm text-[#242424] outline-none transition-all duration-200 placeholder:text-gray-400 focus:ring-4 focus:ring-red-600/10'
 
-const inputOk = 'border-gray-200 focus:border-red-500 focus:ring-red-100'
+const inputOk = 'border-[#E8E1D7] focus:border-[#B91C1C] focus:ring-red-600/10'
 
 const inputErr = 'border-red-500 focus:border-red-500 focus:ring-red-100'
 
@@ -111,16 +112,16 @@ const normalizePhone = phone => {
 
 const Field = ({ label, icon: Icon, error, required, children }) => (
   <div className='min-w-0'>
-    <label className='mb-2 block text-sm font-semibold text-gray-700'>
+    <label className='mb-2 block text-xs font-bold text-[#39332D] sm:text-sm'>
       {label}
-      {required && <span className='ml-1 text-red-600'>*</span>}
+      {required && <span className='ml-1 text-[#B91C1C]'>*</span>}
     </label>
 
     <div className='relative'>
       {Icon && (
         <Icon
           size={18}
-          className='pointer-events-none absolute left-3.5 top-3.5 text-gray-400'
+          className='pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A49B90]'
         />
       )}
 
@@ -138,15 +139,19 @@ const Field = ({ label, icon: Icon, error, required, children }) => (
 // =============================================
 
 const SectionTitle = ({ icon: Icon, title, subtitle }) => (
-  <div className='flex items-center gap-3 border-b border-gray-100 pb-4'>
-    <div className='flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600'>
+  <div className='flex items-center gap-3 border-b border-[#EEE7DC] pb-4'>
+    <div className='flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-[#B91C1C]'>
       <Icon size={19} />
     </div>
 
     <div className='min-w-0'>
-      <h2 className='text-base font-bold text-gray-800 sm:text-lg'>{title}</h2>
+      <h2 className='text-base font-extrabold text-[#242424] sm:text-lg'>
+        {title}
+      </h2>
 
-      <p className='mt-0.5 text-xs text-gray-500 sm:text-sm'>{subtitle}</p>
+      <p className='mt-0.5 text-[11px] text-[#898176] sm:text-xs'>
+        {subtitle}
+      </p>
     </div>
   </div>
 )
@@ -351,46 +356,50 @@ const CustomerRegister = () => {
     <section
       className='
         min-h-screen
-        bg-gray-50
-        px-3
+        bg-[#FAF7F0]
+        px-4
         pt-28
-        pb-28
+        pb-16
         sm:px-6
-        sm:pt-28
-        sm:pb-16
-        lg:px-10
+        sm:pt-32
+        lg:px-8
       '
     >
       <div
         className='
           mx-auto
           w-full
-          max-w-5xl
+          max-w-4xl
           overflow-hidden
           rounded-2xl
           border
-          border-gray-100
+          border-[#E9E1D6]
           bg-white
-          shadow-sm
+          shadow-[0_12px_45px_rgba(36,36,36,0.07)]
           sm:rounded-3xl
         '
       >
+
+        {/* TOP ACCENT */}
+
+        <div className='h-1 w-full bg-gradient-to-r from-[#B91C1C] via-[#F4C542] to-[#B91C1C]' />
+
         {/* =====================================
             HEADER
         ===================================== */}
 
-        <div className='border-b border-gray-100 px-5 py-6 sm:px-8 sm:py-8 lg:px-10'>
+        <div className='border-b border-[#F0EBE3] bg-white px-5 py-6 sm:px-8 sm:py-7 lg:px-10'>
           <div className='flex items-center gap-3'>
-            <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-600'>
-              <UtensilsCrossed size={23} />
+            <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#B91C1C] text-[#F4C542] shadow-sm'>
+              <UtensilsCrossed size={21} strokeWidth={2.2} />
             </div>
 
             <div className='min-w-0'>
-              <h1 className='text-xl font-extrabold text-gray-900 sm:text-2xl'>
-                Create your account
+              <h1 className='text-xl font-extrabold tracking-tight text-[#242424] sm:text-2xl'>
+                Create Your Account
               </h1>
 
-              <p className='mt-1 text-xs text-gray-500 sm:text-sm'>
+              <p className='mt-1 text-xs leading-5 text-[#898176] sm:text-sm'>
                 Register to enjoy fresh meals and flexible subscriptions.
               </p>
             </div>
@@ -404,13 +413,15 @@ const CustomerRegister = () => {
         <form
           onSubmit={handleSubmit}
           noValidate
-          className='space-y-8 px-5 py-7 sm:px-8 sm:py-9 lg:px-10'
+          className='space-y-7 px-5 py-7 sm:space-y-8 sm:px-8 sm:py-9 lg:px-10'
         >
+
           {/* ===================================
               PERSONAL INFORMATION
           =================================== */}
 
           <div className='space-y-5'>
+
             <SectionTitle
               icon={User}
               title='Personal Information'
@@ -418,6 +429,7 @@ const CustomerRegister = () => {
             />
 
             <div className='grid grid-cols-1 gap-5 sm:grid-cols-2'>
+
               {/* Full Name */}
 
               <div className='sm:col-span-2'>
@@ -501,7 +513,7 @@ const CustomerRegister = () => {
                   type='button'
                   onClick={() => setShowPassword(prev => !prev)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className='absolute right-3 top-3 text-gray-400 hover:text-red-600'
+                  className='absolute right-3 top-1/2 -translate-y-1/2 text-[#A49B90] transition-colors hover:text-[#B91C1C]'
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -522,9 +534,10 @@ const CustomerRegister = () => {
                   onChange={handleChange}
                   placeholder='Re-enter password'
                   autoComplete='new-password'
-                  className={cls('confirmPassword', true)}
+                  className={`${cls('confirmPassword', true)} pr-4`}
                 />
               </Field>
+
             </div>
           </div>
 
@@ -533,6 +546,7 @@ const CustomerRegister = () => {
           =================================== */}
 
           <div className='space-y-5'>
+
             <SectionTitle
               icon={MapPin}
               title='Delivery Address'
@@ -540,6 +554,7 @@ const CustomerRegister = () => {
             />
 
             <div className='grid grid-cols-1 gap-5 sm:grid-cols-2'>
+
               {/* House Number */}
 
               <Field
@@ -576,7 +591,11 @@ const CustomerRegister = () => {
 
               {/* Landmark */}
 
-              <Field label='Landmark' icon={Landmark} error={errors.landmark}>
+              <Field
+                label='Landmark'
+                icon={Landmark}
+                error={errors.landmark}
+              >
                 <input
                   name='landmark'
                   value={form.landmark}
@@ -588,7 +607,11 @@ const CustomerRegister = () => {
 
               {/* City */}
 
-              <Field label='City' required error={errors.city}>
+              <Field
+                label='City'
+                required
+                error={errors.city}
+              >
                 <input
                   name='city'
                   value={form.city}
@@ -601,13 +624,17 @@ const CustomerRegister = () => {
 
               {/* State */}
 
-              <Field label='State' required error={errors.state}>
+              <Field
+                label='State'
+                required
+                error={errors.state}
+              >
                 <select
                   name='state'
                   value={form.state}
                   onChange={handleChange}
                   autoComplete='address-level1'
-                  className={cls('state')}
+                  className={`${cls('state')} cursor-pointer`}
                 >
                   <option value=''>Select state</option>
 
@@ -621,7 +648,11 @@ const CustomerRegister = () => {
 
               {/* PIN Code */}
 
-              <Field label='PIN code' required error={errors.pincode}>
+              <Field
+                label='PIN code'
+                required
+                error={errors.pincode}
+              >
                 <input
                   inputMode='numeric'
                   maxLength={6}
@@ -636,7 +667,10 @@ const CustomerRegister = () => {
 
               {/* Alternate Phone */}
 
-              <Field label='Alternate phone' error={errors.altPhone}>
+              <Field
+                label='Alternate phone'
+                error={errors.altPhone}
+              >
                 <input
                   type='tel'
                   inputMode='numeric'
@@ -648,14 +682,13 @@ const CustomerRegister = () => {
                   className={cls('altPhone')}
                 />
               </Field>
+
             </div>
 
-            {/* =================================
-                ADDRESS TYPE
-            ================================= */}
+            {/* ADDRESS TYPE */}
 
             <div>
-              <p className='mb-3 text-sm font-semibold text-gray-700'>
+              <p className='mb-3 text-xs font-bold text-[#39332D] sm:text-sm'>
                 Save address as
               </p>
 
@@ -671,10 +704,10 @@ const CustomerRegister = () => {
                       }))
                     }
                     aria-pressed={form.addressType === type}
-                    className={`rounded-xl border px-3 py-2.5 text-sm font-semibold transition ${
+                    className={`rounded-xl border px-3 py-2.5 text-xs font-bold transition-all duration-200 sm:text-sm ${
                       form.addressType === type
-                        ? 'border-red-600 bg-red-600 text-white'
-                        : 'border-gray-200 bg-white text-gray-600 hover:border-red-400'
+                        ? 'border-[#B91C1C] bg-[#B91C1C] text-white shadow-sm'
+                        : 'border-[#E8E1D7] bg-[#FFFEFC] text-[#625B53] hover:border-red-400 hover:text-[#B91C1C]'
                     }`}
                   >
                     {type}
@@ -683,9 +716,7 @@ const CustomerRegister = () => {
               </div>
             </div>
 
-            {/* =================================
-                DELIVERY INSTRUCTIONS
-            ================================= */}
+            {/* DELIVERY INSTRUCTIONS */}
 
             <Field label='Delivery instructions'>
               <textarea
@@ -694,42 +725,45 @@ const CustomerRegister = () => {
                 onChange={handleChange}
                 rows={3}
                 placeholder='Any special delivery instructions? (Optional)'
-                className={`${inputBase} ${inputOk} resize-none`}
+                className={`min-h-[105px] w-full resize-none rounded-xl border bg-[#FFFEFC] px-4 py-3 text-sm text-[#242424] outline-none transition-all placeholder:text-gray-400 focus:border-[#B91C1C] focus:ring-4 focus:ring-red-600/10 ${inputOk}`}
               />
             </Field>
+
           </div>
 
           {/* ===================================
               TERMS AND CONDITIONS
           =================================== */}
 
-          <div>
-            <label className='flex cursor-pointer items-start gap-3 text-sm text-gray-600'>
+          <div className='rounded-xl border border-[#EEE7DC] bg-[#FAF7F0]/70 p-4'>
+
+            <label className='flex cursor-pointer items-start gap-3 text-xs leading-6 text-[#625B53] sm:text-sm'>
+
               <input
                 type='checkbox'
                 name='acceptTerms'
                 checked={form.acceptTerms}
                 onChange={handleChange}
-                className='mt-1 h-4 w-4 shrink-0 accent-red-600'
+                className='mt-1 h-4 w-4 shrink-0 accent-[#B91C1C]'
               />
 
               <span>
                 I agree to the{' '}
                 <Link
                   to='/terms'
-                  className='font-semibold text-red-600 hover:underline'
+                  className='font-bold text-[#B91C1C] hover:underline'
                 >
                   Terms and Conditions
                 </Link>{' '}
                 and{' '}
                 <Link
                   to='/privacy'
-                  className='font-semibold text-red-600 hover:underline'
+                  className='font-bold text-[#B91C1C] hover:underline'
                 >
                   Privacy Policy
-                </Link>
-                .
+                </Link>.
               </span>
+
             </label>
 
             {errors.acceptTerms && (
@@ -737,6 +771,7 @@ const CustomerRegister = () => {
                 {errors.acceptTerms}
               </p>
             )}
+
           </div>
 
           {/* ===================================
@@ -745,7 +780,9 @@ const CustomerRegister = () => {
 
           {error && (
             <div className='rounded-xl border border-red-200 bg-red-50 px-4 py-3'>
-              <p className='text-sm font-medium text-red-600'>{error}</p>
+              <p className='text-xs font-medium leading-5 text-red-700 sm:text-sm'>
+                {error}
+              </p>
             </div>
           )}
 
@@ -753,46 +790,53 @@ const CustomerRegister = () => {
               SUBMIT BUTTON
           =================================== */}
 
-          <div className='space-y-4 border-t border-gray-100 pt-6'>
+          <div className='space-y-5 border-t border-[#EEE7DC] pt-6'>
+
             <button
               type='submit'
               disabled={loading}
               className='
+                flex
+                h-12
                 w-full
+                items-center
+                justify-center
                 rounded-xl
                 bg-gradient-to-r
-                from-red-600
-                to-orange-500
-                py-3.5
+                from-[#B91C1C]
+                to-[#D94822]
                 text-sm
                 font-bold
                 text-white
-                shadow-lg
-                shadow-red-600/20
+                shadow-[0_5px_15px_rgba(185,28,28,0.18)]
                 transition-all
-                duration-300
+                duration-200
                 hover:-translate-y-0.5
-                hover:shadow-xl
+                hover:shadow-[0_8px_20px_rgba(185,28,28,0.24)]
                 disabled:cursor-not-allowed
                 disabled:opacity-60
-                sm:rounded-full
               '
             >
               {loading ? 'Creating account...' : 'Create account'}
             </button>
 
-            {/* LOGIN */}
+            {/* LOGIN OPTION */}
 
-            <p className='text-center text-sm text-gray-500'>
-              Already have an account?{' '}
+            <div className='flex flex-col items-center gap-1 rounded-xl border border-[#EEE7DC] bg-[#FAF7F0]/70 px-4 py-4 text-center'>
+              <p className='text-xs text-[#625B53]'>
+                Already have an account?
+              </p>
+
               <Link
                 to='/customer'
-                className='font-bold text-red-600 hover:underline'
+                className='text-sm font-extrabold text-[#B91C1C] transition-colors hover:text-[#8F1717] hover:underline'
               >
-                Login
+                Login to Your Account
               </Link>
-            </p>
+            </div>
+
           </div>
+
         </form>
       </div>
     </section>

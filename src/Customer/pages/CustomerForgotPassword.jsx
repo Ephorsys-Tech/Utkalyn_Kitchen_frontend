@@ -1,10 +1,15 @@
+
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
-import { ArrowLeft, ArrowRight, Mail } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Mail, UtensilsCrossed } from 'lucide-react'
 
 import { forgotPasswordCustomer } from '../../redux/features/customerAuth/customerAuthThunk'
 import { clearCustomerError } from '../../redux/features/customerAuth/customerAuthSlice'
+
+// =============================================
+// NORMALIZE IDENTIFIER
+// =============================================
 
 const normalizeIdentifier = value => {
   const id = value.trim()
@@ -15,6 +20,10 @@ const normalizeIdentifier = value => {
   return id.toLowerCase()
 }
 
+// =============================================
+// CUSTOMER FORGOT PASSWORD
+// =============================================
+
 const CustomerForgotPassword = () => {
   const dispatch = useDispatch()
   const navigate = useNavigate()
@@ -24,9 +33,17 @@ const CustomerForgotPassword = () => {
   const [identifier, setIdentifier] = useState('')
   const [validationError, setValidationError] = useState('')
 
+  // ===========================================
+  // CLEAR PREVIOUS ERROR
+  // ===========================================
+
   useEffect(() => {
     dispatch(clearCustomerError())
   }, [dispatch])
+
+  // ===========================================
+  // SUBMIT FORM
+  // ===========================================
 
   const handleSubmit = async e => {
     e.preventDefault()
@@ -73,43 +90,98 @@ const CustomerForgotPassword = () => {
     }
   }
 
-  return (
-    <section className='min-h-screen bg-[#FAF7F0] px-4 pb-28 pt-28 sm:px-8 sm:pb-16 lg:px-14 xl:px-20'>
-      <div className='mx-auto max-w-5xl'>
-        <div className='rounded-3xl border border-gray-100 bg-white p-6 shadow-xl shadow-gray-200/50 sm:p-10 lg:p-14'>
-          <div className='mx-auto max-w-xl'>
-            <Link
-              to='/customer'
-              className='mb-8 inline-flex items-center gap-2 text-sm font-semibold text-gray-500 transition hover:text-red-600'
-            >
-              <ArrowLeft size={17} />
-              Back to Login
-            </Link>
+  // ===========================================
+  // UI
+  // ===========================================
 
-            <div className='mb-8 text-center'>
-              <h1 className='text-3xl font-extrabold tracking-tight text-gray-900 sm:text-4xl'>
+  return (
+    <section className='min-h-screen bg-[#FAF7F0] px-4 pb-16 pt-28 sm:px-6 sm:pt-32 lg:px-8'>
+
+      <div className='mx-auto w-full max-w-xl overflow-hidden rounded-2xl border border-[#E9E1D6] bg-white shadow-[0_12px_45px_rgba(36,36,36,0.07)] sm:rounded-3xl'>
+
+        {/* TOP ACCENT */}
+
+        <div className='h-1 w-full bg-gradient-to-r from-[#B91C1C] via-[#F4C542] to-[#B91C1C]' />
+
+        {/* HEADER */}
+
+        <div className='border-b border-[#F0EBE3] bg-white px-6 py-6 sm:px-9 sm:py-7'>
+          <div className='flex items-center gap-3'>
+
+            <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#B91C1C] text-[#F4C542] shadow-sm'>
+              <UtensilsCrossed size={21} strokeWidth={2.2} />
+            </div>
+
+            <div className='min-w-0'>
+              <h1 className='text-xl font-extrabold tracking-tight text-[#242424] sm:text-2xl'>
                 Forgot Password?
               </h1>
 
-              <p className='mt-3 text-sm leading-6 text-gray-500 sm:text-base'>
-                Enter your registered email or mobile number. We'll help you
-                reset your password.
+              <p className='mt-1 text-xs leading-5 text-[#898176] sm:text-sm'>
+                Recover your Utkalyn Kitchen account.
               </p>
             </div>
 
-            <form onSubmit={handleSubmit} className='space-y-6'>
+          </div>
+        </div>
+
+        {/* FORM */}
+
+        <div className='px-6 py-7 sm:px-9 sm:py-9'>
+
+          <div className='mx-auto w-full max-w-md'>
+
+            {/* BACK TO LOGIN */}
+
+            <Link
+              to='/customer'
+              className='mb-7 inline-flex items-center gap-2 text-xs font-bold text-[#898176] transition-colors hover:text-[#B91C1C] sm:text-sm'
+            >
+              <ArrowLeft size={16} />
+              Back to Login
+            </Link>
+
+            {/* FORM HEADING */}
+
+            <div className='mb-6'>
+              <h2 className='text-lg font-extrabold tracking-tight text-[#242424] sm:text-xl'>
+                Reset your password
+              </h2>
+
+              <p className='mt-1.5 text-xs leading-6 text-[#898176] sm:text-sm'>
+                Enter your registered email or mobile number.
+                We'll send you an OTP to continue.
+              </p>
+            </div>
+
+            {/* FORM */}
+
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className='space-y-5'
+            >
+
+              {/* EMAIL / MOBILE */}
+
               <div>
-                <label className='mb-2 block text-sm font-semibold text-gray-700'>
-                  Email Address / Mobile Number
+                <label
+                  htmlFor='identifier'
+                  className='mb-2 block text-xs font-bold text-[#39332D] sm:text-sm'
+                >
+                  Email address / Mobile number
+                  <span className='ml-1 text-[#B91C1C]'>*</span>
                 </label>
 
                 <div className='relative'>
+
                   <Mail
-                    size={19}
-                    className='absolute left-4 top-1/2 -translate-y-1/2 text-gray-400'
+                    size={18}
+                    className='pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#A49B90]'
                   />
 
                   <input
+                    id='identifier'
                     type='text'
                     value={identifier}
                     onChange={e => {
@@ -119,38 +191,82 @@ const CustomerForgotPassword = () => {
                     }}
                     placeholder='Enter email or mobile number'
                     autoComplete='username'
-                    className='w-full rounded-xl border border-gray-200 bg-gray-50 py-3.5 pl-12 pr-4 text-sm outline-none transition focus:border-red-500 focus:ring-4 focus:ring-red-100'
+                    className={`h-12 w-full rounded-xl border bg-[#FFFEFC] py-3 pl-11 pr-4 text-sm text-[#242424] outline-none transition-all duration-200 placeholder:text-gray-400 focus:ring-4 focus:ring-red-600/10 ${
+                      validationError
+                        ? 'border-red-500'
+                        : 'border-[#E8E1D7] focus:border-[#B91C1C]'
+                    }`}
                   />
+
                 </div>
               </div>
 
+              {/* ERROR MESSAGE */}
+
               {(validationError || error) && (
-                <p className='rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600'>
-                  {validationError || error}
-                </p>
+                <div className='rounded-xl border border-red-200 bg-red-50 px-4 py-3'>
+                  <p className='text-xs font-medium leading-5 text-red-700 sm:text-sm'>
+                    {validationError || error}
+                  </p>
+                </div>
               )}
+
+              {/* SEND OTP BUTTON */}
 
               <button
                 type='submit'
                 disabled={loading}
-                className='flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-red-600 to-orange-500 px-6 py-3.5 font-bold text-white shadow-lg shadow-red-200 transition hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-60'
+                className='
+                  flex
+                  h-12
+                  w-full
+                  items-center
+                  justify-center
+                  gap-2
+                  rounded-xl
+                  bg-gradient-to-r
+                  from-[#B91C1C]
+                  to-[#D94822]
+                  text-sm
+                  font-bold
+                  text-white
+                  shadow-[0_5px_15px_rgba(185,28,28,0.18)]
+                  transition-all
+                  duration-200
+                  hover:-translate-y-0.5
+                  hover:shadow-[0_8px_20px_rgba(185,28,28,0.24)]
+                  disabled:cursor-not-allowed
+                  disabled:opacity-60
+                '
               >
                 {loading ? 'Sending...' : 'Send OTP'}
-                {!loading && <ArrowRight size={18} />}
+
+                {!loading && <ArrowRight size={17} />}
               </button>
+
             </form>
 
-            <p className='mt-8 text-center text-sm text-gray-500'>
-              Remember your password?{' '}
+            {/* LOGIN OPTION */}
+
+            <div className='mt-7 rounded-xl border border-[#EEE7DC] bg-[#FAF7F0]/70 px-4 py-4 text-center'>
+
+              <p className='text-xs text-[#625B53]'>
+                Remember your password?
+              </p>
+
               <Link
                 to='/customer'
-                className='font-bold text-red-600 hover:text-orange-600'
+                className='mt-1 inline-flex items-center gap-1.5 text-sm font-extrabold text-[#B91C1C] transition-colors hover:text-[#8F1717] hover:underline'
               >
-                Login Now
+                Login to Your Account
+                <ArrowRight size={15} />
               </Link>
-            </p>
+
+            </div>
+
           </div>
         </div>
+
       </div>
     </section>
   )
