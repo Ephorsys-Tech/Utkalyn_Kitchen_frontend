@@ -1,365 +1,524 @@
-
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import {
-  Utensils,
-  Clock3,
   ImagePlus,
-  Save,
-  CalendarDays,
-} from "lucide-react";
+  X,
+  LoaderCircle,
+  Utensils,
+  Leaf,
+  Drumstick,
+  Sun,
+  Moon,
+  CheckCircle2,
+  AlertCircle,
+  RefreshCw,
+  Lock
+} from 'lucide-react'
+
+import { uploadMealPlanImage } from '../../../redux/features/mealPlan/mealPlanThunk'
+
+// ======================================
+// CONSTANTS
+// ======================================
 
 const days = [
-  "Sunday",
-  "Monday",
-  "Tuesday",
-  "Wednesday",
-  "Thursday",
-  "Friday",
-  "Saturday",
-];
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday'
+]
 
-const dayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const categoryOptions = [
+  {
+    value: 'veg',
+    label: 'Veg',
+    icon: Leaf,
+    active: 'border-green-500 bg-green-50 text-green-700'
+  },
+  {
+    value: 'nonVeg',
+    label: 'Non-Veg',
+    icon: Drumstick,
+    active: 'border-red-500 bg-red-50 text-red-700'
+  }
+]
 
-const mealTypes = [ "Lunch", "Dinner"];
+const mealOptions = [
+  {
+    value: 'lunch',
+    label: 'Lunch',
+    icon: Sun,
+    active: 'border-amber-500 bg-amber-50 text-amber-800'
+  },
+  {
+    value: 'dinner',
+    label: 'Dinner',
+    icon: Moon,
+    active: 'border-indigo-500 bg-indigo-50 text-indigo-700'
+  }
+]
 
-const initialForm = {
-  day: "Sunday",
-  category: "Veg",
-  meal: "Lunch",
-  foodName: "",
-  description: "",
-  image: "",
-  deliveryStart: "",
-  deliveryEnd: "",
-};
+const focusRing =
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-400 focus-visible:ring-offset-1'
 
-const inputClass =
-  "h-10 w-full rounded-lg border border-[#DCD3C7] bg-white px-3 text-sm text-[#242424] outline-none transition placeholder:text-[#A09689] focus:border-[#B91C1C] focus:ring-2 focus:ring-red-100";
+// ======================================
+// SMALL UI PIECES
+// ======================================
 
-const labelClass =
-  "mb-1.5 block text-xs font-bold text-[#39332D]";
+const Field = ({ label, required, hint, htmlFor, children }) => (
+  <div>
+    <label
+      htmlFor={htmlFor}
+      className='mb-1.5 block text-sm font-semibold text-stone-800'
+    >
+      {label} {required && <span className='text-red-600'>*</span>}
+    </label>
+    {children}
+    {hint && <p className='mt-1.5 text-xs text-stone-500'>{hint}</p>}
+  </div>
+)
+
+// Veg/Non-Veg aur Lunch/Dinner dono ke liye same button
+const ChoiceButton = ({ option, selected, disabled, onClick }) => {
+  const Icon = option.icon
+
+  return (
+    <button
+      type='button'
+      disabled={disabled}
+      aria-pressed={selected}
+      onClick={onClick}
+      className={`flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${focusRing} ${
+        selected
+          ? option.active
+          : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:bg-stone-50'
+      }`}
+    >
+      <Icon size={17} />
+      {option.label}
+      {selected && <CheckCircle2 size={15} />}
+    </button>
+  )
+}
+
+// ======================================
+// ADD / EDIT FOOD MODAL
+// ======================================
 
 const AddMenuModal = ({ onClose, onSave, editingItem }) => {
-  const [form, setForm] = useState(initialForm);
-  const [imageName, setImageName] = useState("");
-  const [error, setError] = useState("");
-  const [saving, setSaving] = useState(false);
+  const dispatch = useDispatch()
+
+  const { imageUploadLoading, submitLoading } = useSelector(
+    state => state.mealPlan
+  )
+
+  const isEditing = Boolean(editingItem && !editingItem.isNew)
+  const busy = imageUploadLoading || submitLoading
+
+  const [formData, setFormData] = useState({
+    name: '',
+    description: '',
+    day: 'Monday',
+    category: 'veg',
+    meal: 'lunch',
+    isAvailable: true,
+    image: null
+  })
+
+  const [imageFile, setImageFile] = useState(null)
+  const [preview, setPreview] = useState('')
+  const [dragOver, setDragOver] = useState(false)
+  const [validationError, setValidationError] = useState('')
+
+  const previewUrlRef = useRef('') // blob URL yaad rakhne ke liye (memory leak se bachne)
+
+  // ==================================
+  // INITIALIZE FORM
+  // ==================================
 
   useEffect(() => {
-    if (editingItem) {
-      setForm({
-        day: editingItem.day,
-        category: editingItem.category,
-        meal: editingItem.meal,
-        foodName: editingItem.foodName,
-        description: editingItem.description,
-        image: editingItem.image || "",
-        deliveryStart: editingItem.deliveryStart,
-        deliveryEnd: editingItem.deliveryEnd,
-      });
+    if (editingItem && !editingItem.isNew) {
+      setFormData({
+        name: editingItem.name || '',
+        description: editingItem.description || '',
+        day: editingItem._dayOfWeek || 'Monday',
+        category: editingItem._foodPreference || 'veg',
+        meal: editingItem._mealKey || 'lunch',
+        isAvailable: editingItem.isAvailable !== false,
+        image: editingItem.image || null
+      })
 
-      setImageName(editingItem.imageName || "");
-    } else {
-      setForm(initialForm);
-      setImageName("");
+      setPreview(editingItem.image?.url || '')
+    } else if (editingItem?.isNew) {
+      setFormData({
+        name: '',
+        description: '',
+        day: editingItem.day || 'Monday',
+        category: editingItem.category || 'veg',
+        meal: editingItem.meal || 'lunch',
+        isAvailable: true,
+        image: null
+      })
+
+      setPreview('')
     }
 
-    setError("");
-  }, [editingItem]);
+    setImageFile(null)
+    setValidationError('')
+  }, [editingItem])
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  // Unmount pe blob URL clean karo
+  useEffect(() => {
+    return () => {
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
+    }
+  }, [])
 
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+  // ==================================
+  // HANDLERS
+  // ==================================
 
-    setError("");
-  };
+  const setField = (key, value) => {
+    setFormData(prev => ({ ...prev, [key]: value }))
+    setValidationError('')
+  }
 
-  const handleImageChange = (e) => {
-    const file = e.target.files?.[0];
+  const handleChange = e => setField(e.target.name, e.target.value)
 
-    if (!file) return;
+  const processFile = file => {
+    if (!file) return
 
-    if (!file.type.startsWith("image/")) {
-      setError("Please select a valid image.");
-      return;
+    if (!file.type.startsWith('image/')) {
+      setValidationError('Sirf image file select karo (JPG, PNG ya WEBP).')
+      return
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      setError("Image size must be less than 5 MB.");
-      return;
+      setValidationError('Image 5 MB se chhoti honi chahiye.')
+      return
     }
 
-    const reader = new FileReader();
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current)
 
-    reader.onloadend = () => {
-      setForm((prev) => ({
-        ...prev,
-        image: reader.result,
-      }));
+    const url = URL.createObjectURL(file)
+    previewUrlRef.current = url
 
-      setImageName(file.name);
-      setError("");
-    };
+    setImageFile(file)
+    setPreview(url)
+    setValidationError('')
+  }
 
-    reader.readAsDataURL(file);
-  };
+  const handleImageChange = e => {
+    processFile(e.target.files?.[0])
+    e.target.value = '' // same file dobara choose karne par bhi onChange chale
+  }
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleDrop = e => {
+    e.preventDefault()
+    setDragOver(false)
+    processFile(e.dataTransfer.files?.[0])
+  }
 
-    if (
-      !form.day ||
-      !form.category ||
-      !form.meal ||
-      !form.foodName.trim() ||
-      !form.description.trim() ||
-      !form.image ||
-      !form.deliveryStart ||
-      !form.deliveryEnd
-    ) {
-      setError("Please fill in all fields and upload a food image.");
-      return;
+  const removeImage = () => {
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current)
+      previewUrlRef.current = ''
     }
 
-    if (form.deliveryStart >= form.deliveryEnd) {
-      setError("Delivery end time must be later than start time.");
-      return;
+    setImageFile(null)
+    setPreview('')
+    setFormData(prev => ({ ...prev, image: null }))
+  }
+
+  // ==================================
+  // SUBMIT FORM
+  // ==================================
+
+  const handleSubmit = async e => {
+    e.preventDefault()
+
+    if (!formData.name.trim()) {
+      setValidationError('Food ka naam daalo.')
+      return
     }
 
-    setSaving(true);
+    if (!imageFile && !formData.image?.url) {
+      setValidationError('Food ki image upload karo.')
+      return
+    }
 
     try {
-      await onSave({
-        ...form,
-        foodName: form.foodName.trim(),
-        description: form.description.trim(),
-        imageName,
-      });
-    } finally {
-      setSaving(false);
+      let uploadedImage = formData.image
+
+      // Nayi file select ki hai tabhi Cloudinary pe upload karo
+      if (imageFile) {
+        const uploadResult = await dispatch(
+          uploadMealPlanImage(imageFile)
+        ).unwrap()
+
+        uploadedImage = uploadResult.image
+      }
+
+      const saved = await onSave({
+        ...formData,
+        name: formData.name.trim(),
+        description: formData.description.trim(),
+        image: uploadedImage
+      })
+
+      if (saved === false) return
+    } catch (error) {
+      setValidationError(
+        typeof error === 'string'
+          ? error
+          : 'Image upload ya save nahi ho paya. Dobara try karo.'
+      )
     }
-  };
+  }
+
+  // ==================================
+  // RENDER
+  // ==================================
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="flex items-center gap-3 border-b border-[#D6A84F]/50 pb-3">
-        <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#292929] text-[#D6A84F]">
-          <Utensils size={19} />
-        </span>
+    <form onSubmit={handleSubmit} className='space-y-5 p-1'>
+      {/* Edit mode me day/type/meal lock hota hai — user ko batao kyun */}
+      {isEditing && (
+        <p className='flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2.5 text-xs leading-5 text-amber-800'>
+          <Lock size={14} className='mt-0.5 shrink-0' />
+          Day, Veg/Non-Veg aur meal edit me change nahi hote. Inhe badalna ho to
+          item delete karke naya add karo.
+        </p>
+      )}
 
-        <div>
-          <h3 className="text-sm font-extrabold text-[#242424]">
-            Food information
-          </h3>
-          <p className="mt-0.5 text-[11px] text-[#71685F]">
-            Add the meal details to your weekly menu.
-          </p>
-        </div>
-      </div>
-
-      <div>
-        <label className={labelClass}>
-          <CalendarDays
-            size={13}
-            className="mr-1.5 inline text-[#B91C1C]"
+      {/* FOOD NAME */}
+      <Field label='Food name' required htmlFor='food-name'>
+        <div className='relative'>
+          <Utensils
+            size={16}
+            className='pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-stone-400'
           />
-          Select day *
-        </label>
 
-        <div className="grid grid-cols-7 gap-1.5">
-          {days.map((day, index) => (
+          <input
+            id='food-name'
+            type='text'
+            name='name'
+            value={formData.name}
+            onChange={handleChange}
+            placeholder='e.g. Paneer Butter Masala'
+            autoFocus
+            className='h-12 w-full rounded-xl border border-stone-300 bg-white pl-10 pr-3 text-sm outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-100'
+          />
+        </div>
+      </Field>
+
+      {/* DESCRIPTION */}
+      <Field label='Description' htmlFor='food-description' hint='Optional'>
+        <textarea
+          id='food-description'
+          name='description'
+          value={formData.description}
+          onChange={handleChange}
+          rows={3}
+          placeholder='Short description likho, jaise ingredients ya taste...'
+          className='w-full resize-none rounded-xl border border-stone-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-100'
+        />
+      </Field>
+
+      {/* DAY */}
+      <Field label='Day'>
+        <div className='grid grid-cols-4 gap-2 sm:grid-cols-7'>
+          {days.map(day => (
             <button
               key={day}
-              type="button"
-              onClick={() => {
-                setForm((prev) => ({ ...prev, day }));
-                setError("");
-              }}
-              className={`h-9 rounded-lg border text-[11px] font-bold transition ${
-                form.day === day
-                  ? "border-[#B91C1C] bg-[#B91C1C] text-white shadow-sm"
-                  : "border-[#DCD3C7] bg-white text-[#51483F] hover:border-[#D6A84F] hover:bg-[#FBF6E9]"
+              type='button'
+              disabled={isEditing}
+              aria-pressed={formData.day === day}
+              onClick={() => setField('day', day)}
+              className={`h-11 cursor-pointer rounded-xl border-2 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${focusRing} ${
+                formData.day === day
+                  ? 'border-red-600 bg-red-50 text-red-700'
+                  : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:bg-stone-50'
               }`}
             >
-              {dayLabels[index]}
+              {day.slice(0, 3)}
             </button>
           ))}
         </div>
+      </Field>
 
-        <p className="mt-1.5 text-[10px] font-semibold text-[#8A6423]">
-          Selected day: {form.day}
-        </p>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className={labelClass}>Food category *</label>
-
-          <select
-            name="category"
-            value={form.category}
-            onChange={handleChange}
-            className={inputClass}
-          >
-            <option value="Veg">Veg</option>
-            <option value="Non-Veg">Non-Veg</option>
-          </select>
-        </div>
-
-        <div>
-          <label className={labelClass}>Meal type *</label>
-
-          <select
-            name="meal"
-            value={form.meal}
-            onChange={handleChange}
-            className={inputClass}
-          >
-            {mealTypes.map((meal) => (
-              <option key={meal} value={meal}>
-                {meal}
-              </option>
+      {/* CATEGORY + MEAL */}
+      <div className='grid gap-5 sm:grid-cols-2'>
+        <Field label='Food type'>
+          <div className='grid grid-cols-2 gap-2'>
+            {categoryOptions.map(option => (
+              <ChoiceButton
+                key={option.value}
+                option={option}
+                selected={formData.category === option.value}
+                disabled={isEditing}
+                onClick={() => setField('category', option.value)}
+              />
             ))}
-          </select>
-        </div>
+          </div>
+        </Field>
+
+        <Field label='Meal'>
+          <div className='grid grid-cols-2 gap-2'>
+            {mealOptions.map(option => (
+              <ChoiceButton
+                key={option.value}
+                option={option}
+                selected={formData.meal === option.value}
+                disabled={isEditing}
+                onClick={() => setField('meal', option.value)}
+              />
+            ))}
+          </div>
+        </Field>
       </div>
 
-      <div>
-        <label className={labelClass}>Food name *</label>
+      {/* IMAGE UPLOAD */}
+      <Field label='Food image' required>
+        {preview ? (
+          <div className='overflow-hidden rounded-xl border border-stone-200 bg-stone-50'>
+            <div className='relative'>
+              <img
+                src={preview}
+                alt='Food preview'
+                className='h-48 w-full object-cover'
+              />
 
-        <input
-          type="text"
-          name="foodName"
-          value={form.foodName}
-          onChange={handleChange}
-          placeholder="e.g. Paneer Butter Masala"
-          className={inputClass}
-        />
-      </div>
+              <button
+                type='button'
+                onClick={removeImage}
+                title='Remove image'
+                aria-label='Remove image'
+                className={`absolute right-3 top-3 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-black/60 text-white transition hover:bg-red-700 ${focusRing}`}
+              >
+                <X size={16} />
+              </button>
+            </div>
 
-      <div>
-        <label className={labelClass}>Food description *</label>
+            <label className='flex cursor-pointer items-center justify-center gap-2 border-t border-stone-200 px-3 py-3 text-sm font-semibold text-red-700 transition hover:bg-red-50'>
+              <RefreshCw size={15} />
+              Change image
+              <input
+                type='file'
+                accept='image/*'
+                onChange={handleImageChange}
+                className='hidden'
+              />
+            </label>
+          </div>
+        ) : (
+          <label
+            onDragOver={e => {
+              e.preventDefault()
+              setDragOver(true)
+            }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={handleDrop}
+            className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-8 transition ${
+              dragOver
+                ? 'border-red-500 bg-red-50'
+                : 'border-stone-300 bg-stone-50 hover:border-red-400 hover:bg-red-50/40'
+            }`}
+          >
+            <span className='mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-red-100 text-red-700'>
+              <ImagePlus size={24} />
+            </span>
 
-        <textarea
-          name="description"
-          value={form.description}
-          onChange={handleChange}
-          rows={3}
-          placeholder="Describe the ingredients, taste and preparation..."
-          className="w-full resize-none rounded-lg border border-[#DCD3C7] bg-white px-3 py-2.5 text-sm text-[#242424] outline-none transition placeholder:text-[#A09689] focus:border-[#B91C1C] focus:ring-2 focus:ring-red-100"
-        />
-      </div>
+            <span className='text-sm font-semibold text-stone-800'>
+              Image choose karo ya yahan drag karo
+            </span>
 
-      <div>
-        <label className={labelClass}>Food image *</label>
+            <span className='mt-1 text-xs text-stone-500'>
+              JPG, PNG ya WEBP, maximum 5 MB
+            </span>
 
-        <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-dashed border-[#CDBB9F] bg-[#FAF8F3] p-3 transition hover:border-[#B91C1C] hover:bg-[#FBF6E9]">
-          {form.image ? (
-            <img
-              src={form.image}
-              alt="Food preview"
-              className="h-16 w-20 shrink-0 rounded-md border border-[#DCD3C7] object-cover"
+            <input
+              type='file'
+              accept='image/*'
+              onChange={handleImageChange}
+              className='hidden'
             />
-          ) : (
-            <span className="flex h-16 w-20 shrink-0 items-center justify-center rounded-md bg-[#292929] text-[#D6A84F]">
-              <ImagePlus size={22} />
-            </span>
-          )}
+          </label>
+        )}
+      </Field>
 
-          <span className="min-w-0 flex-1">
-            <span className="block text-xs font-bold text-[#292929]">
-              {form.image ? "Change food image" : "Choose food image"}
-            </span>
+      {/* AVAILABILITY — toggle switch */}
+      <div className='flex items-center justify-between gap-4 rounded-xl border border-stone-200 bg-stone-50 px-4 py-3'>
+        <div>
+          <p className='text-sm font-semibold text-stone-800'>Available</p>
+          <p className='mt-0.5 text-xs text-stone-500'>
+            Off karne par customers ye item order nahi kar payenge.
+          </p>
+        </div>
 
-            <span className="mt-1 block text-[10px] text-[#71685F]">
-              PNG, JPG or WEBP · Maximum 5 MB
-            </span>
-
-            {imageName && (
-              <span className="mt-1 block max-w-full truncate text-[10px] font-semibold text-[#B91C1C]">
-                {imageName}
-              </span>
-            )}
-          </span>
-
-          <input
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            onChange={handleImageChange}
-            className="hidden"
+        <button
+          type='button'
+          role='switch'
+          aria-checked={formData.isAvailable}
+          aria-label='Food availability'
+          onClick={() => setField('isAvailable', !formData.isAvailable)}
+          className={`relative h-7 w-12 shrink-0 cursor-pointer rounded-full transition ${focusRing} ${
+            formData.isAvailable ? 'bg-green-600' : 'bg-stone-300'
+          }`}
+        >
+          <span
+            className={`absolute top-0.5 h-6 w-6 rounded-full bg-white shadow transition-all ${
+              formData.isAvailable ? 'left-[22px]' : 'left-0.5'
+            }`}
           />
-        </label>
+        </button>
       </div>
 
-      <div className="rounded-lg border border-[#E4D9C8] bg-[#FAF8F3] p-3">
-        <div className="mb-3 flex items-center gap-2">
-          <Clock3 size={15} className="text-[#B91C1C]" />
-          <h4 className="text-xs font-bold text-[#292929]">
-            Delivery time
-          </h4>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className={labelClass}>Start time *</label>
-
-            <input
-              type="time"
-              name="deliveryStart"
-              value={form.deliveryStart}
-              onChange={handleChange}
-              className={inputClass}
-            />
-          </div>
-
-          <div>
-            <label className={labelClass}>End time *</label>
-
-            <input
-              type="time"
-              name="deliveryEnd"
-              value={form.deliveryEnd}
-              onChange={handleChange}
-              className={inputClass}
-            />
-          </div>
-        </div>
-      </div>
-
-      {error && (
-        <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-xs font-semibold text-red-700">
-          {error}
-        </div>
+      {/* VALIDATION */}
+      {validationError && (
+        <p
+          role='alert'
+          className='flex items-center gap-2 rounded-xl bg-red-50 px-3 py-2.5 text-sm text-red-700'
+        >
+          <AlertCircle size={16} className='shrink-0' />
+          {validationError}
+        </p>
       )}
 
-      <div className="flex justify-end gap-2 border-t border-[#D6A84F]/50 pt-4">
+      {/* FOOTER */}
+      <div className='flex flex-col-reverse gap-2 border-t border-stone-200 pt-4 sm:flex-row sm:justify-end'>
         <button
-          type="button"
+          type='button'
           onClick={onClose}
-          className="h-10 rounded-lg border border-[#DCD3C7] bg-white px-4 text-xs font-bold text-[#51483F] transition hover:bg-[#F5F2EC]"
+          disabled={busy}
+          className={`h-12 cursor-pointer rounded-xl border border-stone-300 px-6 text-sm font-semibold text-stone-700 transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50 ${focusRing}`}
         >
           Cancel
         </button>
 
         <button
-          type="submit"
-          disabled={saving}
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[#B91C1C] px-5 text-xs font-bold text-white shadow-sm transition hover:bg-[#941515] disabled:cursor-not-allowed disabled:opacity-60"
+          type='submit'
+          disabled={busy}
+          className={`inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-red-700 px-7 text-sm font-semibold text-white transition hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`}
         >
-          <Save size={15} />
-          {saving
-            ? "Saving..."
-            : editingItem
-              ? "Update Menu"
-              : "Save Menu"}
+          {busy ? (
+            <>
+              <LoaderCircle size={16} className='animate-spin' />
+              Saving...
+            </>
+          ) : (
+            <>
+              <CheckCircle2 size={16} />
+              {isEditing ? 'Update item' : 'Save item'}
+            </>
+          )}
         </button>
       </div>
     </form>
-  );
-};
+  )
+}
 
-export default AddMenuModal;
+export default AddMenuModal
