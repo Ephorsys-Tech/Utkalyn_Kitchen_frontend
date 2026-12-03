@@ -1,25 +1,18 @@
-
 import { combineReducers } from "@reduxjs/toolkit";
 
-// ======================================
-// ADMIN AUTH REDUCER
-// ======================================
-
+// Admin Auth
 import authReducer from "./features/auth/authSlice";
 
-// ======================================
-// CUSTOMER AUTH REDUCER
-// ======================================
-
+// Customer Auth
 import customerAuthReducer from "./features/customerAuth/customerAuthSlice";
 
-// ======================================
-// ROOT REDUCER
-// ======================================
+// Package
+import packageReducer from "./features/package/packageSlice";
 
 const rootReducer = combineReducers({
     auth: authReducer,
     customerAuth: customerAuthReducer,
+    package: packageReducer
 });
 
 export default rootReducer;
