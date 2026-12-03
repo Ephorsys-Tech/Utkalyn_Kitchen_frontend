@@ -10,7 +10,6 @@ import {
   CreditCard,
   Bell,
   ChartNoAxesCombined,
-  Settings,
   LogOut
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
@@ -20,11 +19,11 @@ import LogoutModal from './Modal/LogoutModal'
 
 const menuItems = [
   { name: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard },
-  { name: 'Food Management', path: '/admin/foods', icon: Utensils },
   { name: 'Daily Menu', path: '/admin/menu', icon: CalendarDays },
-  { name: 'Orders', path: '/admin/orders', icon: ShoppingBag },
+  { name: 'Subscriptions Plans', path: '/admin/subscription', icon: Package },
   { name: 'Customers', path: '/admin/customers', icon: Users },
-  { name: 'Subscriptions', path: '/admin/subscriptions', icon: Package },
+  { name: 'Food Management', path: '/admin/foods', icon: Utensils },
+  { name: 'Orders', path: '/admin/orders', icon: ShoppingBag },
   { name: 'Meal Cancellations', path: '/admin/cancellations', icon: CalendarX },
   { name: 'Payments', path: '/admin/payments', icon: CreditCard },
   { name: 'Notifications', path: '/admin/notifications', icon: Bell },
