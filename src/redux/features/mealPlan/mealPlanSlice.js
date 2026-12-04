@@ -1,5 +1,5 @@
 
-import { createSlice } from '@reduxjs/toolkit'
+import { createSlice } from "@reduxjs/toolkit";
 
 import {
     createMealPlan,
@@ -10,144 +10,83 @@ import {
     uploadMealPlanImage,
     publishMealPlan,
     unpublishMealPlan,
-    archiveMealPlan
-} from './mealPlanThunk'
+    archiveMealPlan,
+} from "./mealPlanThunk";
 
-// ===============================
+// ======================================
 // INITIAL STATE
-// ===============================
+// ======================================
 
 const initialState = {
+    // Admin data
     mealPlans: [],
-    publicMealPlans: [],
     selectedMealPlan: null,
-    uploadedImage: null,
 
+    // Public website data
+    publicMealPlans: [],
+
+    // Loading states
     loading: false,
     publicLoading: false,
     submitLoading: false,
-    imageUploadLoading: false,
     actionLoading: false,
+    imageUploadLoading: false,
 
+    // Messages
     error: null,
-    successMessage: null
-}
+    publicError: null,
+    successMessage: null,
+};
 
-// ===============================
-// HELPER: INSERT OR UPDATE
-// MEAL PLAN
-// ===============================
+// ======================================
+// HELPER: UPDATE MEAL PLAN IN ARRAY
+// ======================================
 
-const upsertMealPlan = (state, newMealPlan) => {
-    if (!newMealPlan?._id) return
+const upsertMealPlan = (state, mealPlan) => {
+    if (!mealPlan?._id) return;
 
     const index = state.mealPlans.findIndex(
-        (item) => item._id === newMealPlan._id
-    )
+        (item) => item._id === mealPlan._id
+    );
 
     if (index !== -1) {
-        state.mealPlans[index] = newMealPlan
+        state.mealPlans[index] = mealPlan;
     } else {
-        state.mealPlans.unshift(newMealPlan)
+        state.mealPlans.unshift(mealPlan);
     }
+};
 
-    const publicIndex = state.publicMealPlans.findIndex(
-        (item) => item._id === newMealPlan._id
-    )
-
-    if (newMealPlan.status === 'published') {
-        if (publicIndex !== -1) {
-            state.publicMealPlans[publicIndex] = newMealPlan
-        } else {
-            state.publicMealPlans.unshift(newMealPlan)
-        }
-    } else if (publicIndex !== -1) {
-        state.publicMealPlans.splice(publicIndex, 1)
-    }
-}
-
-// ===============================
-// HELPER: UPDATE STATUS
-// ===============================
-
-const updateMealPlanStatus = (state, mealPlan, id, status) => {
-    const existingMealPlan = state.mealPlans.find(
-        (item) => item._id === id
-    )
-
-    const updatedMealPlan = mealPlan?._id
-        ? mealPlan
-        : existingMealPlan
-            ? { ...existingMealPlan, status }
-            : null
-
-    if (!updatedMealPlan) return
-
-    upsertMealPlan(state, updatedMealPlan)
-
-    if (state.selectedMealPlan?._id === id) {
-        state.selectedMealPlan = updatedMealPlan
-    }
-}
-
-// ===============================
+// ======================================
 // MEAL PLAN SLICE
-// ===============================
+// ======================================
 
 const mealPlanSlice = createSlice({
-    name: 'mealPlan',
-
+    name: "mealPlan",
     initialState,
 
     reducers: {
-
-        // -------------------------------
-        // CLEAR MEAL PLAN ERROR
-        // -------------------------------
-
         clearMealPlanError: (state) => {
-            state.error = null
+            state.error = null;
         },
 
-        // -------------------------------
-        // CLEAR SUCCESS MESSAGE
-        // -------------------------------
+        clearPublicMealPlanError: (state) => {
+            state.publicError = null;
+        },
 
         clearMealPlanSuccess: (state) => {
-            state.successMessage = null
+            state.successMessage = null;
         },
-
-        // -------------------------------
-        // CLEAR SELECTED MEAL PLAN
-        // -------------------------------
 
         clearSelectedMealPlan: (state) => {
-            state.selectedMealPlan = null
+            state.selectedMealPlan = null;
         },
 
-        // -------------------------------
-        // CLEAR UPLOADED IMAGE
-        // -------------------------------
-
-        clearUploadedMealPlanImage: (state) => {
-            state.uploadedImage = null
-        },
-
-        // -------------------------------
-        // RESET MEAL PLAN STATE
-        // -------------------------------
-
-        resetMealPlanState: () => {
-            return { ...initialState }
-        }
+        resetMealPlanState: () => ({
+            ...initialState,
+        }),
     },
 
-    // ===============================
-    // EXTRA REDUCERS
-    // ===============================
-
     extraReducers: (builder) => {
-
         builder
 
             // ==================================
@@ -155,56 +94,42 @@ const mealPlanSlice = createSlice({
             // ==================================
 
             .addCase(createMealPlan.pending, (state) => {
-                state.submitLoading = true
-                state.error = null
-                state.successMessage = null
+                state.submitLoading = true;
+                state.error = null;
+                state.successMessage = null;
             })
 
             .addCase(createMealPlan.fulfilled, (state, action) => {
-                state.submitLoading = false
+                state.submitLoading = false;
 
-                const newMealPlan = action.payload?.mealPlan
-
-                if (newMealPlan?._id) {
-                    upsertMealPlan(state, newMealPlan)
-                }
+                upsertMealPlan(state, action.payload?.mealPlan);
 
                 state.successMessage =
-                    action.payload?.message ||
-                    'Meal plan created successfully.'
-
-                state.error = null
+                    action.payload?.message || "Meal plan created successfully.";
             })
 
             .addCase(createMealPlan.rejected, (state, action) => {
-                state.submitLoading = false
-
-                state.error =
-                    action.payload || 'Failed to create meal plan.'
+                state.submitLoading = false;
+                state.error = action.payload || "Failed to create meal plan.";
             })
 
             // ==================================
-            // FETCH ALL MEAL PLANS
+            // FETCH ALL MEAL PLANS - ADMIN
             // ==================================
 
             .addCase(fetchAllMealPlans.pending, (state) => {
-                state.loading = true
-                state.error = null
+                state.loading = true;
+                state.error = null;
             })
 
             .addCase(fetchAllMealPlans.fulfilled, (state, action) => {
-                state.loading = false
-
-                state.mealPlans = action.payload?.mealPlans || []
-
-                state.error = null
+                state.loading = false;
+                state.mealPlans = action.payload?.mealPlans || [];
             })
 
             .addCase(fetchAllMealPlans.rejected, (state, action) => {
-                state.loading = false
-
-                state.error =
-                    action.payload || 'Failed to fetch meal plans.'
+                state.loading = false;
+                state.error = action.payload || "Failed to fetch meal plans.";
             })
 
             // ==================================
@@ -212,23 +137,20 @@ const mealPlanSlice = createSlice({
             // ==================================
 
             .addCase(fetchPublicMealPlans.pending, (state) => {
-                state.publicLoading = true
-                state.error = null
+                state.publicLoading = true;
+                state.publicError = null;
             })
 
             .addCase(fetchPublicMealPlans.fulfilled, (state, action) => {
-                state.publicLoading = false
-
-                state.publicMealPlans = action.payload?.mealPlans || []
-
-                state.error = null
+                state.publicLoading = false;
+                state.publicMealPlans = action.payload?.mealPlans || [];
+                state.publicError = null;
             })
 
             .addCase(fetchPublicMealPlans.rejected, (state, action) => {
-                state.publicLoading = false
-
-                state.error =
-                    action.payload || 'Failed to fetch public meal plans.'
+                state.publicLoading = false;
+                state.publicError =
+                    action.payload || "Failed to fetch published meal plans.";
             })
 
             // ==================================
@@ -236,25 +158,19 @@ const mealPlanSlice = createSlice({
             // ==================================
 
             .addCase(fetchSingleMealPlan.pending, (state) => {
-                state.loading = true
-                state.error = null
-                state.selectedMealPlan = null
+                state.loading = true;
+                state.error = null;
+                state.selectedMealPlan = null;
             })
 
             .addCase(fetchSingleMealPlan.fulfilled, (state, action) => {
-                state.loading = false
-
-                state.selectedMealPlan =
-                    action.payload?.mealPlan || null
-
-                state.error = null
+                state.loading = false;
+                state.selectedMealPlan = action.payload?.mealPlan || null;
             })
 
             .addCase(fetchSingleMealPlan.rejected, (state, action) => {
-                state.loading = false
-
-                state.error =
-                    action.payload || 'Failed to fetch meal plan.'
+                state.loading = false;
+                state.error = action.payload || "Failed to fetch meal plan.";
             })
 
             // ==================================
@@ -262,38 +178,31 @@ const mealPlanSlice = createSlice({
             // ==================================
 
             .addCase(updateMealPlan.pending, (state) => {
-                state.submitLoading = true
-                state.error = null
-                state.successMessage = null
+                state.submitLoading = true;
+                state.error = null;
+                state.successMessage = null;
             })
 
             .addCase(updateMealPlan.fulfilled, (state, action) => {
-                state.submitLoading = false
+                state.submitLoading = false;
 
-                const updatedMealPlan = action.payload?.mealPlan
+                const updatedMealPlan = action.payload?.mealPlan;
 
-                if (updatedMealPlan?._id) {
-                    upsertMealPlan(state, updatedMealPlan)
-                }
+                upsertMealPlan(state, updatedMealPlan);
 
                 if (
                     state.selectedMealPlan?._id === updatedMealPlan?._id
                 ) {
-                    state.selectedMealPlan = updatedMealPlan
+                    state.selectedMealPlan = updatedMealPlan;
                 }
 
                 state.successMessage =
-                    action.payload?.message ||
-                    'Meal plan updated successfully.'
-
-                state.error = null
+                    action.payload?.message || "Meal plan updated successfully.";
             })
 
             .addCase(updateMealPlan.rejected, (state, action) => {
-                state.submitLoading = false
-
-                state.error =
-                    action.payload || 'Failed to update meal plan.'
+                state.submitLoading = false;
+                state.error = action.payload || "Failed to update meal plan.";
             })
 
             // ==================================
@@ -301,27 +210,17 @@ const mealPlanSlice = createSlice({
             // ==================================
 
             .addCase(uploadMealPlanImage.pending, (state) => {
-                state.imageUploadLoading = true
-                state.error = null
+                state.imageUploadLoading = true;
+                state.error = null;
             })
 
-            .addCase(uploadMealPlanImage.fulfilled, (state, action) => {
-                state.imageUploadLoading = false
-
-                state.uploadedImage = action.payload?.image || null
-
-                state.successMessage =
-                    action.payload?.message ||
-                    'Food image uploaded successfully.'
-
-                state.error = null
+            .addCase(uploadMealPlanImage.fulfilled, (state) => {
+                state.imageUploadLoading = false;
             })
 
             .addCase(uploadMealPlanImage.rejected, (state, action) => {
-                state.imageUploadLoading = false
-
-                state.error =
-                    action.payload || 'Failed to upload food image.'
+                state.imageUploadLoading = false;
+                state.error = action.payload || "Failed to upload food image.";
             })
 
             // ==================================
@@ -329,33 +228,21 @@ const mealPlanSlice = createSlice({
             // ==================================
 
             .addCase(publishMealPlan.pending, (state) => {
-                state.actionLoading = true
-                state.error = null
-                state.successMessage = null
+                state.actionLoading = true;
+                state.error = null;
             })
 
             .addCase(publishMealPlan.fulfilled, (state, action) => {
-                state.actionLoading = false
-
-                updateMealPlanStatus(
-                    state,
-                    action.payload?.mealPlan,
-                    action.payload?.id,
-                    'published'
-                )
+                state.actionLoading = false;
+                upsertMealPlan(state, action.payload?.mealPlan);
 
                 state.successMessage =
-                    action.payload?.message ||
-                    'Meal plan published successfully.'
-
-                state.error = null
+                    action.payload?.message || "Meal plan published successfully.";
             })
 
             .addCase(publishMealPlan.rejected, (state, action) => {
-                state.actionLoading = false
-
-                state.error =
-                    action.payload || 'Failed to publish meal plan.'
+                state.actionLoading = false;
+                state.error = action.payload || "Failed to publish meal plan.";
             })
 
             // ==================================
@@ -363,33 +250,21 @@ const mealPlanSlice = createSlice({
             // ==================================
 
             .addCase(unpublishMealPlan.pending, (state) => {
-                state.actionLoading = true
-                state.error = null
-                state.successMessage = null
+                state.actionLoading = true;
+                state.error = null;
             })
 
             .addCase(unpublishMealPlan.fulfilled, (state, action) => {
-                state.actionLoading = false
-
-                updateMealPlanStatus(
-                    state,
-                    action.payload?.mealPlan,
-                    action.payload?.id,
-                    'draft'
-                )
+                state.actionLoading = false;
+                upsertMealPlan(state, action.payload?.mealPlan);
 
                 state.successMessage =
-                    action.payload?.message ||
-                    'Meal plan unpublished successfully.'
-
-                state.error = null
+                    action.payload?.message || "Meal plan unpublished successfully.";
             })
 
             .addCase(unpublishMealPlan.rejected, (state, action) => {
-                state.actionLoading = false
-
-                state.error =
-                    action.payload || 'Failed to unpublish meal plan.'
+                state.actionLoading = false;
+                state.error = action.payload || "Failed to unpublish meal plan.";
             })
 
             // ==================================
@@ -397,59 +272,44 @@ const mealPlanSlice = createSlice({
             // ==================================
 
             .addCase(archiveMealPlan.pending, (state) => {
-                state.actionLoading = true
-                state.error = null
-                state.successMessage = null
+                state.actionLoading = true;
+                state.error = null;
             })
 
             .addCase(archiveMealPlan.fulfilled, (state, action) => {
-                state.actionLoading = false
+                state.actionLoading = false;
 
-                const archivedId = action.payload?.id
+                const archivedId = action.payload?.id;
 
-                state.mealPlans = state.mealPlans.map((item) =>
-                    item._id === archivedId
-                        ? { ...item, status: 'archived' }
-                        : item
-                )
-
-                state.publicMealPlans = state.publicMealPlans.filter(
+                state.mealPlans = state.mealPlans.filter(
                     (item) => item._id !== archivedId
-                )
+                );
 
                 if (state.selectedMealPlan?._id === archivedId) {
-                    state.selectedMealPlan = {
-                        ...state.selectedMealPlan,
-                        status: 'archived'
-                    }
+                    state.selectedMealPlan = null;
                 }
 
                 state.successMessage =
-                    action.payload?.message ||
-                    'Meal plan archived successfully.'
-
-                state.error = null
+                    action.payload?.message || "Meal plan archived successfully.";
             })
 
             .addCase(archiveMealPlan.rejected, (state, action) => {
-                state.actionLoading = false
+                state.actionLoading = false;
+                state.error = action.payload || "Failed to archive meal plan.";
+            });
+    },
+});
 
-                state.error =
-                    action.payload || 'Failed to archive meal plan.'
-            })
-    }
-})
-
-// ===============================
+// ======================================
 // EXPORT ACTIONS
-// ===============================
+// ======================================
 
 export const {
     clearMealPlanError,
+    clearPublicMealPlanError,
     clearMealPlanSuccess,
     clearSelectedMealPlan,
-    clearUploadedMealPlanImage,
-    resetMealPlanState
-} = mealPlanSlice.actions
+    resetMealPlanState,
+} = mealPlanSlice.actions;
 
-export default mealPlanSlice.reducer
+export default mealPlanSlice.reducer;

@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import toast from 'react-hot-toast'
 import {
   CalendarDays,
+  MapPin,
   Check,
   X,
   ChevronLeft,
@@ -17,7 +18,6 @@ import {
   IndianRupee
 } from 'lucide-react'
 
-import profileData from '../../assets/data/profileData'
 import MealConfirmation from '../../components/Modals/MealConfirmation'
 import Modal from '../../ui/Modal'
 import SEO from '../../components/SEO'
@@ -29,7 +29,15 @@ import {
   updateCustomerProfile,
   uploadCustomerProfileImage
 } from '../../redux/features/customerAuth/customerAuthThunk'
+
+import {
+  fetchCustomerPaymentHistory,
+  fetchCustomerSubscriptions
+} from '../../redux/features/customerSubscription/customerSubscriptionThunk'
+
 import EditProfileModal from '../components/Modal/EditProfileModal'
+import MyAddresses from './MyAddresses'
+import api from '../../redux/services/api'
 
 const getLocalDate = (date = new Date()) => {
   const year = date.getFullYear()
@@ -39,10 +47,33 @@ const getLocalDate = (date = new Date()) => {
   return `${year}-${month}-${day}`
 }
 
+// Convert MongoDB date values into YYYY-MM-DD.
+const toDateKey = date => {
+  if (!date) return ''
+
+  if (typeof date === 'string') {
+    const dateOnlyMatch = date.match(/^(\d{4}-\d{2}-\d{2})/)
+    if (dateOnlyMatch) return dateOnlyMatch[1]
+  }
+
+  const parsedDate = new Date(date)
+
+  if (Number.isNaN(parsedDate.getTime())) return ''
+
+  return getLocalDate(parsedDate)
+}
+
 const formatDate = date => {
   if (!date) return 'Not available'
 
-  return new Date(`${date}T00:00:00`).toLocaleDateString('en-IN', {
+  const parsedDate =
+    typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)
+      ? new Date(`${date}T00:00:00`)
+      : new Date(date)
+
+  if (Number.isNaN(parsedDate.getTime())) return 'Not available'
+
+  return parsedDate.toLocaleDateString('en-IN', {
     day: 'numeric',
     month: 'short',
     year: 'numeric'
@@ -65,6 +96,7 @@ const formatPaymentDate = date => {
 
 const Profile = () => {
   const dispatch = useDispatch()
+
   const {
     customer,
     profileLoading,
@@ -72,39 +104,63 @@ const Profile = () => {
     profileError,
     accessToken
   } = useSelector(state => state.customerAuth)
+
+  const {
+    paymentHistory = [],
+    totalPayments = 0,
+    paymentHistoryLoading,
+    paymentHistoryError,
+    subscriptions: fetchedSubscriptions = [],
+    totalSubscriptions = 0,
+    subscriptionsLoading,
+    subscriptionsError
+  } = useSelector(state => state.customerSubscription)
+
   const today = getLocalDate()
-  const subscription =
-    customer?.currentSubscription || profileData.subscription || {}
-  const address = customer?.address || {}
+
+  const [selectedSubscriptionId, setSelectedSubscriptionId] = useState('')
+
+  const selectedSubscription = fetchedSubscriptions.find(
+    item => String(item._id) === String(selectedSubscriptionId)
+  )
+
+  const subscription = selectedSubscription || fetchedSubscriptions[0] || {}
+
   const profile = customer || {}
-  const storageKey = `cancelled-meals-${
-    customer?._id || customer?.id || 'customer'
-  }`
+
+  const cancelledDates = Array.isArray(subscription?.skippedDates)
+    ? subscription.skippedDates
+    : []
 
   const [activeTab, setActiveTab] = useState('calendar')
 
-  const [cancelledDates, setCancelledDates] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem(storageKey)) || []
-    } catch {
-      return []
-    }
-  })
-
-  // Dates selected inside the confirmation modal
   const [selectedDates, setSelectedDates] = useState([])
-
   const [currentMonth, setCurrentMonth] = useState(new Date().getMonth())
-
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear())
-
   const [showConfirmation, setShowConfirmation] = useState(false)
 
-  const subscriptionStart = subscription.startDate || ''
-  const subscriptionEnd = subscription.endDate || ''
+  const [showLogoutModal, setShowLogoutModal] = useState(false)
+  const [showEditModal, setShowEditModal] = useState(false)
+  const [imageUploading, setImageUploading] = useState(false)
 
-  const paymentHistory =
-    profileData.payments || profileData.paymentHistory || []
+  // Select the first available subscription when records are loaded.
+  useEffect(() => {
+    if (!fetchedSubscriptions.length) {
+      setSelectedSubscriptionId('')
+      return
+    }
+
+    const selectionStillExists = fetchedSubscriptions.some(
+      item => String(item._id) === String(selectedSubscriptionId)
+    )
+
+    if (!selectionStillExists) {
+      setSelectedSubscriptionId(String(fetchedSubscriptions[0]._id))
+    }
+  }, [fetchedSubscriptions, selectedSubscriptionId])
+
+  const subscriptionStart = toDateKey(subscription.startDate)
+  const subscriptionEnd = toDateKey(subscription.currentEndDate)
 
   const monthName = new Date(currentYear, currentMonth).toLocaleDateString(
     'en-IN',
@@ -130,7 +186,9 @@ const Profile = () => {
 
   const remainingMeals = Math.max(
     0,
-    (Number(subscription.totalMeals) || 0) - cancelledCount
+    Number(
+      subscription.remainingServiceDays ?? subscription.totalServiceDays ?? 0
+    )
   )
 
   const completedCount = calendarDays.filter(day => {
@@ -146,8 +204,7 @@ const Profile = () => {
     )
   }).length
 
-  // All eligible upcoming dates within the active subscription.
-  // Cancellation is allowed only one day before the meal date.
+  // Upcoming dates available for selection inside the confirmation modal.
   const upcomingAvailableDates = useMemo(() => {
     if (!subscriptionStart || !subscriptionEnd) return []
 
@@ -174,10 +231,6 @@ const Profile = () => {
     return dates
   }, [subscriptionStart, subscriptionEnd, today, cancelledDates])
 
-  useEffect(() => {
-    localStorage.setItem(storageKey, JSON.stringify(cancelledDates))
-  }, [cancelledDates, storageKey])
-
   const changeMonth = direction => {
     const nextDate = new Date(currentYear, currentMonth + direction, 1)
 
@@ -186,11 +239,28 @@ const Profile = () => {
   }
 
   const isWithinSubscription = date =>
-    date >= subscriptionStart && date <= subscriptionEnd
+    Boolean(subscriptionStart) &&
+    Boolean(subscriptionEnd) &&
+    date >= subscriptionStart &&
+    date <= subscriptionEnd
 
-  // Today and past dates cannot be cancelled.
+  // Full validation for a date that can actually be skipped.
   const canCancelDate = date =>
-    date > today && isWithinSubscription(date) && !cancelledDates.includes(date)
+    Boolean(subscription?._id) &&
+    subscription.status === 'active' &&
+    subscription.paymentStatus === 'paid' &&
+    subscription.skipPolicy?.allowed === true &&
+    date > today &&
+    isWithinSubscription(date) &&
+    !cancelledDates.includes(date)
+
+  // Allows an upcoming in-plan date to receive a click even when
+  // the plan does not allow skipping. The handler then shows the reason.
+  const canAttemptSkip = date =>
+    Boolean(subscription?._id) &&
+    date > today &&
+    isWithinSubscription(date) &&
+    !cancelledDates.includes(date)
 
   const getDateStatus = date => {
     if (!date || !isWithinSubscription(date)) return 'outside'
@@ -202,22 +272,93 @@ const Profile = () => {
     return 'upcoming'
   }
 
-  // Clicking an eligible calendar date immediately opens the modal.
+  // Show the reason when a customer clicks a date that cannot be skipped.
   const handleDateClick = day => {
     if (!day) return
 
     const date = getLocalDate(new Date(currentYear, currentMonth, day))
 
-    if (!canCancelDate(date)) return
+    if (!subscription?._id) {
+      toast.error('Please select a subscription first.')
+      return
+    }
 
-    // Automatically select the clicked date.
+    if (!isWithinSubscription(date)) {
+      toast.error('This date is outside your subscription period.')
+      return
+    }
+
+    if (date <= today) {
+      toast.error('Today and past meals cannot be skipped.')
+      return
+    }
+
+    if (cancelledDates.includes(date)) {
+      toast.error('This meal date has already been skipped.')
+      return
+    }
+
+    if (subscription.skipPolicy?.allowed !== true) {
+      toast.error(
+        'Meal skipping is not available for your current subscription plan.'
+      )
+      return
+    }
+
+    if (subscription.status !== 'active') {
+      toast.error('Only active subscriptions can skip meal dates.')
+      return
+    }
+
+    if (subscription.paymentStatus !== 'paid') {
+      toast.error(
+        'Please complete your subscription payment before skipping meals.'
+      )
+      return
+    }
+
+    const maxSkipDays = Number(subscription.skipPolicy?.maxSkipDays ?? 0)
+
+    const usedSkipDays = Number(subscription.skipUsage?.usedSkipDays ?? 0)
+
+    const remainingSkipDays = Math.max(0, maxSkipDays - usedSkipDays)
+
+    if (remainingSkipDays <= 0) {
+      toast.error(
+        'You have used all the skip days available in this subscription.'
+      )
+      return
+    }
+
+    const advanceNoticeDays = Math.max(
+      0,
+      Number(subscription.skipPolicy?.advanceNoticeDays ?? 1)
+    )
+
+    const earliestAllowedDate = new Date(`${today}T00:00:00`)
+    earliestAllowedDate.setDate(
+      earliestAllowedDate.getDate() + advanceNoticeDays
+    )
+
+    const earliestAllowedDateKey = getLocalDate(earliestAllowedDate)
+
+    if (date < earliestAllowedDateKey) {
+      toast.error(
+        `Please request a meal skip at least ${advanceNoticeDays} day(s) in advance.`
+      )
+      return
+    }
+
+    if (!canCancelDate(date)) {
+      toast.error('This meal date cannot be skipped.')
+      return
+    }
+
     setSelectedDates([date])
-
-    // Open confirmation immediately.
     setShowConfirmation(true)
   }
 
-  // Add or remove dates from the selection inside the modal.
+  // Add or remove dates inside the confirmation modal.
   const handleToggleDate = date => {
     if (!canCancelDate(date)) return
 
@@ -233,22 +374,38 @@ const Profile = () => {
     setSelectedDates([])
   }
 
-  // Confirm only the selected eligible dates.
-  const handleCancelMeal = () => {
+  // Save skipped dates to the selected subscription in the backend.
+  const handleCancelMeal = async () => {
     const validDates = selectedDates.filter(canCancelDate)
 
-    if (validDates.length === 0) return
+    if (!selectedSubscriptionId || validDates.length === 0) {
+      toast.error('Please select at least one valid meal date.')
+      return
+    }
 
-    setCancelledDates(previous => [...new Set([...previous, ...validDates])])
+    try {
+      const response = await api.post(
+        `/customer/subscriptions/${selectedSubscriptionId}/skips`,
+        { dates: validDates },
+        { withCredentials: true }
+      )
 
-    setShowConfirmation(false)
-    setSelectedDates([])
+      await dispatch(fetchCustomerSubscriptions()).unwrap()
 
-    toast.success(
-      `${validDates.length} meal${
-        validDates.length > 1 ? 's have' : ' has'
-      } been cancelled successfully!`
-    )
+      setShowConfirmation(false)
+      setSelectedDates([])
+
+      toast.success(
+        response?.data?.message ||
+          `${validDates.length} meal date(s) skipped successfully.`
+      )
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message ||
+          error.message ||
+          'Unable to skip selected meal dates.'
+      )
+    }
   }
 
   const tabs = [
@@ -263,23 +420,43 @@ const Profile = () => {
       icon: Package
     },
     {
+      id: 'addresses',
+      label: 'My Addresses',
+      icon: MapPin
+    },
+    {
       id: 'payments',
       label: 'My Payments',
       icon: Wallet
     }
   ]
-  const [showLogoutModal, setShowLogoutModal] = useState(false)
-  const [showEditModal, setShowEditModal] = useState(false)
-  const [imageUploading, setImageUploading] = useState(false)
 
   useEffect(() => {
-    if (accessToken) dispatch(fetchCustomerProfile())
+    if (accessToken) {
+      dispatch(fetchCustomerProfile())
+    }
   }, [dispatch, accessToken])
+
+  // Fetch every subscription belonging to the logged-in customer.
+  useEffect(() => {
+    if (customer?._id) {
+      dispatch(fetchCustomerSubscriptions())
+    }
+  }, [dispatch, customer?._id])
+
+  // Fetch payment history when the customer opens My Payments.
+  useEffect(() => {
+    if (activeTab === 'payments') {
+      dispatch(fetchCustomerPaymentHistory())
+    }
+  }, [activeTab, dispatch])
 
   const handleUpdateProfile = async payload => {
     try {
       const response = await dispatch(updateCustomerProfile(payload)).unwrap()
+
       setShowEditModal(false)
+
       toast.success(response?.message || 'Profile updated successfully.')
     } catch (error) {
       toast.error(
@@ -307,6 +484,7 @@ const Profile = () => {
 
     try {
       const response = await dispatch(uploadCustomerProfileImage(file)).unwrap()
+
       toast.success(response?.message || 'Profile image uploaded successfully.')
     } catch (error) {
       toast.error(
@@ -318,9 +496,11 @@ const Profile = () => {
       setImageUploading(false)
     }
   }
+
   const handleCloseLogoutModal = () => {
     setShowLogoutModal(false)
   }
+
   return (
     <main className='min-h-screen bg-[#FAF7F0] px-4 pb-28 pt-8 sm:px-8 sm:pt-10 lg:px-14 xl:px-20'>
       <SEO
@@ -328,6 +508,7 @@ const Profile = () => {
         description='Manage your Utkalyn Kitchen profile, meal subscription, cancellation calendar and payment history.'
         noIndex={true}
       />
+
       <div className='mx-auto w-full max-w-[1600px] pt-12'>
         {profileLoading && !customer ? (
           <div className='rounded-2xl bg-white p-8 text-center text-sm text-gray-500'>
@@ -349,8 +530,8 @@ const Profile = () => {
           />
         )}
 
-        {/* THREE TABS */}
-        <div className='mt-2 grid grid-cols-3 gap-2 sm:mt-7 sm:gap-3'>
+        {/* DASHBOARD TABS */}
+        <div className='mt-2 grid grid-cols-4 gap-2 sm:mt-7 sm:gap-3'>
           {tabs.map(({ id, label, icon: Icon }) => {
             const isActive = activeTab === id
 
@@ -385,89 +566,145 @@ const Profile = () => {
           >
             {/* SUBSCRIPTION TAB */}
             {activeTab === 'subscription' && (
-              <section className='overflow-hidden rounded-2xl bg-gradient-to-br from-red-600 via-red-700 to-red-900 p-5 text-white shadow-[0_8px_30px_rgba(153,27,27,0.14)] sm:rounded-[24px] sm:p-8'>
-                <div className='flex items-center justify-between gap-3'>
-                  <div>
-                    <p className='text-[10px] font-semibold tracking-wider text-red-100 sm:text-xs'>
-                      YOUR CURRENT SUBSCRIPTION
+              <section className='space-y-4'>
+                {!subscriptionsLoading && fetchedSubscriptions.length > 0 && (
+                  <p className='text-xs font-semibold text-gray-500'>
+                    {totalSubscriptions || fetchedSubscriptions.length}{' '}
+                    subscriptions found
+                  </p>
+                )}
+
+                {subscriptionsLoading ? (
+                  <div className='rounded-2xl bg-white p-10 text-center text-sm text-gray-500'>
+                    Loading your subscriptions...
+                  </div>
+                ) : subscriptionsError ? (
+                  <div className='rounded-2xl border border-red-100 bg-red-50 p-6 text-center'>
+                    <p className='text-sm font-semibold text-red-700'>
+                      Unable to load subscriptions
                     </p>
 
-                    <h3 className='mt-1.5 text-xl font-extrabold sm:text-3xl'>
-                      {subscription.planName || 'No Active Plan'}
+                    <p className='mt-2 text-xs text-red-600'>
+                      {subscriptionsError}
+                    </p>
+
+                    <button
+                      type='button'
+                      onClick={() => dispatch(fetchCustomerSubscriptions())}
+                      className='mt-4 rounded-lg bg-red-700 px-4 py-2 text-xs font-bold text-white cursor-pointer'
+                    >
+                      Try Again
+                    </button>
+                  </div>
+                ) : fetchedSubscriptions.length > 0 ? (
+                  <div className='grid grid-cols-1 gap-4 xl:grid-cols-2'>
+                    {fetchedSubscriptions.map(item => (
+                      <article
+                        key={item._id}
+                        className='overflow-hidden rounded-2xl bg-gradient-to-br from-red-600 via-red-700 to-red-900 p-5 text-white shadow-[0_8px_30px_rgba(153,27,27,0.14)] sm:p-7'
+                      >
+                        <div className='flex items-start justify-between gap-3'>
+                          <div>
+                            <p className='text-[10px] font-semibold tracking-wider text-red-100'>
+                              SUBSCRIPTION
+                            </p>
+
+                            <h3 className='mt-1 text-xl font-extrabold'>
+                              {item.packageSnapshot?.name ||
+                                'Subscription Plan'}
+                            </h3>
+
+                            <span className='mt-2 inline-flex rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-bold capitalize'>
+                              {item.status}
+                            </span>
+                          </div>
+
+                          <Package
+                            size={25}
+                            className='shrink-0 text-amber-300'
+                          />
+                        </div>
+
+                        <p className='mt-4 text-3xl font-extrabold text-amber-300'>
+                          ₹{item.packageSnapshot?.price ?? 0}
+                          <span className='ml-2 text-xs font-medium text-red-100'>
+                            / {item.packageSnapshot?.planType || 'plan'}
+                          </span>
+                        </p>
+
+                        <div className='my-5 h-px bg-white/20' />
+
+                        <div className='grid grid-cols-2 gap-4 sm:grid-cols-4'>
+                          <div>
+                            <p className='text-[10px] text-red-100'>
+                              Total Days
+                            </p>
+                            <p className='mt-1 text-xl font-extrabold'>
+                              {item.totalServiceDays ?? 0}
+                            </p>
+                          </div>
+
+                          <div>
+                            <p className='text-[10px] text-red-100'>
+                              Remaining
+                            </p>
+                            <p className='mt-1 text-xl font-extrabold text-amber-300'>
+                              {item.remainingServiceDays ?? 0}
+                            </p>
+                          </div>
+
+                          <div>
+                            <p className='text-[10px] text-red-100'>Skipped</p>
+                            <p className='mt-1 text-xl font-extrabold'>
+                              {item.skipUsage?.usedSkipDays ?? 0}
+                            </p>
+                          </div>
+
+                          <div>
+                            <p className='text-[10px] text-red-100'>
+                              Meal Type
+                            </p>
+                            <p className='mt-1 text-sm font-bold capitalize'>
+                              {item.packageSnapshot?.mealPreference ||
+                                'Not specified'}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className='mt-5 rounded-xl border border-white/15 bg-black/10 p-3'>
+                          <p className='text-xs text-red-100'>
+                            {formatDate(item.startDate)} –{' '}
+                            {formatDate(item.currentEndDate)}
+                          </p>
+                        </div>
+
+                        <button
+                          type='button'
+                          onClick={() => {
+                            setSelectedSubscriptionId(String(item._id))
+                            setActiveTab('calendar')
+                          }}
+                          className='mt-4 w-full rounded-xl bg-white px-4 py-3 text-xs font-extrabold text-red-700 transition hover:bg-red-50 cursor-pointer'
+                        >
+                          View This Subscription Calendar
+                        </button>
+                      </article>
+                    ))}
+                  </div>
+                ) : (
+                  <div className='rounded-2xl bg-white p-10 text-center'>
+                    <Package size={34} className='mx-auto text-red-600' />
+
+                    <h3 className='mt-3 text-lg font-extrabold text-gray-900'>
+                      No Subscriptions Found
                     </h3>
-                  </div>
 
-                  <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 text-amber-300 sm:h-14 sm:w-14'>
-                    <Package size={25} />
-                  </div>
-                </div>
-
-                <div className='mt-5 flex items-end gap-2'>
-                  <span className='text-3xl font-extrabold text-amber-300 sm:text-4xl'>
-                    ₹{subscription.price ?? 0}
-                  </span>
-
-                  <span className='pb-1 text-xs text-red-100 sm:text-sm'>
-                    / {subscription.planType || 'plan'}
-                  </span>
-                </div>
-
-                <div className='my-5 h-px bg-white/20 sm:my-7' />
-
-                <div className='grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4'>
-                  <div>
-                    <p className='text-[10px] text-red-100 sm:text-xs'>
-                      Total Meals
-                    </p>
-                    <p className='mt-1 text-xl font-extrabold sm:text-2xl'>
-                      {subscription.totalMeals ?? 0}
+                    <p className='mt-2 text-sm text-gray-500'>
+                      No subscription records are linked to this customer
+                      account.
                     </p>
                   </div>
-
-                  <div>
-                    <p className='text-[10px] text-red-100 sm:text-xs'>
-                      Remaining Meals
-                    </p>
-                    <p className='mt-1 text-xl font-extrabold text-amber-300 sm:text-2xl'>
-                      {remainingMeals}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className='text-[10px] text-red-100 sm:text-xs'>
-                      Cancelled Meals
-                    </p>
-                    <p className='mt-1 text-xl font-extrabold sm:text-2xl'>
-                      {cancelledCount}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className='text-[10px] text-red-100 sm:text-xs'>
-                      Meal Type
-                    </p>
-                    <p className='mt-1 text-sm font-bold sm:text-base'>
-                      {subscription.mealType || 'Not specified'}
-                    </p>
-                  </div>
-                </div>
-
-                <div className='mt-6 rounded-xl border border-white/15 bg-black/10 p-4'>
-                  <div className='flex items-center gap-2 text-amber-300'>
-                    <CalendarDays size={17} />
-                    <span className='text-xs font-bold sm:text-sm'>
-                      Subscription Duration
-                    </span>
-                  </div>
-
-                  <p className='mt-2 text-xs text-red-100 sm:text-sm'>
-                    {formatDate(subscriptionStart)}
-                  </p>
-
-                  <p className='mt-1 text-xs font-semibold sm:text-sm'>
-                    to {formatDate(subscriptionEnd)}
-                  </p>
-                </div>
+                )}
               </section>
             )}
 
@@ -487,46 +724,72 @@ const Profile = () => {
                     </div>
 
                     <p className='mt-1.5 text-[10px] text-gray-500 sm:text-sm'>
-                      Click any upcoming date to open meal cancellation.
+                      Select a subscription to view its meal calendar.
                     </p>
+
+                    {fetchedSubscriptions.length > 0 && (
+                      <div className='mt-3 max-w-xs'>
+                        <label className='mb-1 block text-[10px] font-bold text-gray-600'>
+                          SELECT SUBSCRIPTION
+                        </label>
+
+                        <select
+                          value={selectedSubscriptionId}
+                          onChange={event =>
+                            setSelectedSubscriptionId(event.target.value)
+                          }
+                          className='w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 outline-none focus:border-red-500 cursor-pointer'
+                        >
+                          {fetchedSubscriptions.map(item => (
+                            <option key={item._id} value={item._id}>
+                              {item.packageSnapshot?.name || 'Subscription'} —{' '}
+                              {item.status}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
                   </div>
 
                   {/* MEAL SUMMARY */}
                   <div className='mt-3 grid grid-cols-3 gap-2 sm:mt-5 sm:gap-3'>
-                    {/* Completed */}
                     <div className='rounded-xl border border-green-100 bg-white p-2 sm:p-3'>
                       <div className='flex h-6 w-6 items-center justify-center rounded-md bg-green-50 text-green-600 sm:h-8 sm:w-8'>
                         <Check size={14} />
                       </div>
+
                       <p className='mt-1.5 text-[9px] font-medium text-gray-500 sm:text-xs'>
                         Completed
                       </p>
+
                       <p className='text-base font-extrabold text-[#242424] sm:text-lg'>
                         {completedCount}
                       </p>
                     </div>
 
-                    {/* Cancelled */}
                     <div className='rounded-xl border border-red-100 bg-white p-2 sm:p-3'>
                       <div className='flex h-6 w-6 items-center justify-center rounded-md bg-red-50 text-red-600 sm:h-8 sm:w-8'>
                         <X size={14} />
                       </div>
+
                       <p className='mt-1.5 text-[9px] font-medium text-gray-500 sm:text-xs'>
                         Cancelled
                       </p>
+
                       <p className='text-base font-extrabold text-[#242424] sm:text-lg'>
                         {cancelledCount}
                       </p>
                     </div>
 
-                    {/* Remaining */}
                     <div className='rounded-xl border border-amber-100 bg-white p-2 sm:p-3'>
                       <div className='flex h-6 w-6 items-center justify-center rounded-md bg-amber-50 text-amber-600 sm:h-8 sm:w-8'>
                         <Utensils size={14} />
                       </div>
+
                       <p className='mt-1.5 text-[9px] font-medium text-gray-500 sm:text-xs'>
                         Remaining
                       </p>
+
                       <p className='text-base font-extrabold text-[#242424] sm:text-lg'>
                         {remainingMeals}
                       </p>
@@ -538,7 +801,7 @@ const Profile = () => {
                       type='button'
                       onClick={() => changeMonth(-1)}
                       aria-label='Previous month'
-                      className='flex h-8 w-8 items-center justify-center rounded-lg bg-white text-gray-600 transition hover:bg-red-50 hover:text-red-700'
+                      className='flex h-8 w-8 items-center justify-center rounded-lg bg-white text-gray-600 transition hover:bg-red-50 hover:text-red-700 cursor-pointer'
                     >
                       <ChevronLeft size={18} />
                     </button>
@@ -551,7 +814,7 @@ const Profile = () => {
                       type='button'
                       onClick={() => changeMonth(1)}
                       aria-label='Next month'
-                      className='flex h-8 w-8 items-center justify-center rounded-lg bg-white text-gray-600 transition hover:bg-red-50 hover:text-red-700'
+                      className='flex h-8 w-8 items-center justify-center rounded-lg bg-white text-gray-600 transition hover:bg-red-50 hover:text-red-700 cursor-pointer'
                     >
                       <ChevronRight size={18} />
                     </button>
@@ -565,6 +828,7 @@ const Profile = () => {
                       <span className='flex h-5 w-5 items-center justify-center rounded bg-green-50 text-green-600'>
                         <Check size={13} strokeWidth={3} />
                       </span>
+
                       <span className='text-[10px] text-gray-600 sm:text-xs'>
                         Completed
                       </span>
@@ -574,6 +838,7 @@ const Profile = () => {
                       <span className='flex h-5 w-5 items-center justify-center rounded bg-red-50 text-red-600'>
                         <X size={13} strokeWidth={3} />
                       </span>
+
                       <span className='text-[10px] text-gray-600 sm:text-xs'>
                         Cancelled
                       </span>
@@ -605,13 +870,16 @@ const Profile = () => {
                       const status = getDateStatus(date)
                       const isToday = date === today
                       const withinPlan = isWithinSubscription(date)
-                      const isClickable = canCancelDate(date)
+
+                      // Do not disable future in-plan dates just because
+                      // the subscription does not allow skipping.
+                      const canClickDate = canAttemptSkip(date)
 
                       return (
                         <button
                           key={date}
                           type='button'
-                          disabled={!isClickable}
+                          disabled={!canClickDate}
                           onClick={() => handleDateClick(day)}
                           aria-label={`${date}, ${status}`}
                           className={`relative flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-lg border p-1 transition sm:min-h-[76px] sm:rounded-xl sm:gap-2 ${
@@ -625,7 +893,7 @@ const Profile = () => {
                               ? 'border-gray-100 bg-[#FAF7F0] text-[#242424] hover:border-red-300 hover:bg-red-50'
                               : 'border-gray-100 bg-gray-50/60 text-gray-300'
                           } ${
-                            isClickable
+                            canClickDate
                               ? 'cursor-pointer hover:-translate-y-0.5'
                               : 'cursor-default'
                           }`}
@@ -682,6 +950,9 @@ const Profile = () => {
               </section>
             )}
 
+            {/* MY ADDRESSES TAB */}
+            {activeTab === 'addresses' && <MyAddresses />}
+
             {/* MY PAYMENTS TAB */}
             {activeTab === 'payments' && (
               <section className='overflow-hidden rounded-2xl bg-white shadow-[0_5px_25px_rgba(0,0,0,0.045)] sm:rounded-[24px]'>
@@ -704,62 +975,124 @@ const Profile = () => {
                 </div>
 
                 <div className='p-4 sm:p-8'>
-                  {paymentHistory.length > 0 ? (
+                  {paymentHistoryLoading ? (
+                    <div className='rounded-xl bg-[#FAF7F0]/60 px-4 py-12 text-center text-sm text-gray-500'>
+                      Loading your payment history...
+                    </div>
+                  ) : paymentHistoryError ? (
+                    <div className='rounded-xl border border-red-100 bg-red-50 px-4 py-6 text-center'>
+                      <p className='text-sm font-semibold text-red-700'>
+                        Unable to load payment history
+                      </p>
+
+                      <p className='mt-1 text-xs text-red-600'>
+                        {paymentHistoryError}
+                      </p>
+
+                      <button
+                        type='button'
+                        onClick={() => dispatch(fetchCustomerPaymentHistory())}
+                        className='mt-4 rounded-lg bg-red-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-red-800 cursor-pointer'
+                      >
+                        Try Again
+                      </button>
+                    </div>
+                  ) : paymentHistory.length > 0 ? (
                     <div className='space-y-3'>
-                      {paymentHistory.map((payment, index) => (
-                        <div
-                          key={payment.id || payment.transactionId || index}
-                          className='flex flex-col gap-3 rounded-xl border border-gray-100 bg-[#FAF7F0]/60 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4'
+                      <div className='mb-4 flex items-center justify-between'>
+                        <p className='text-xs text-gray-500'>
+                          {totalPayments} transaction
+                          {totalPayments === 1 ? '' : 's'}
+                        </p>
+
+                        <button
+                          type='button'
+                          onClick={() =>
+                            dispatch(fetchCustomerPaymentHistory())
+                          }
+                          className='text-xs font-semibold text-red-700 hover:text-red-900 cursor-pointer'
                         >
-                          <div className='flex min-w-0 items-center gap-3'>
-                            <div className='flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-red-700 shadow-sm'>
-                              <Receipt size={19} />
+                          Refresh
+                        </button>
+                      </div>
+
+                      {paymentHistory.map(payment => {
+                        const paymentStatus = String(
+                          payment.status || ''
+                        ).toLowerCase()
+
+                        const statusClass =
+                          paymentStatus === 'paid'
+                            ? 'bg-green-50 text-green-700'
+                            : paymentStatus === 'pending' ||
+                              paymentStatus === 'created'
+                            ? 'bg-amber-50 text-amber-700'
+                            : paymentStatus === 'refunded' ||
+                              paymentStatus === 'partially_refunded'
+                            ? 'bg-blue-50 text-blue-700'
+                            : 'bg-red-50 text-red-700'
+
+                        const planName =
+                          payment.subscriptionId?.packageSnapshot?.name ||
+                          payment.packageSnapshot?.name ||
+                          'Subscription Payment'
+
+                        const transactionId =
+                          payment.razorpayPaymentId || payment.razorpayOrderId
+
+                        return (
+                          <div
+                            key={payment._id}
+                            className='flex flex-col gap-3 rounded-xl border border-gray-100 bg-[#FAF7F0]/60 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4'
+                          >
+                            <div className='flex min-w-0 items-center gap-3'>
+                              <div className='flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-red-700 shadow-sm'>
+                                <Receipt size={19} />
+                              </div>
+
+                              <div className='min-w-0'>
+                                <p className='truncate text-xs font-bold text-[#242424] sm:text-sm'>
+                                  {planName}
+                                </p>
+
+                                <p className='mt-1 text-[10px] text-gray-500 sm:text-xs'>
+                                  {formatPaymentDate(
+                                    payment.paidAt || payment.createdAt
+                                  )}
+                                </p>
+
+                                {transactionId && (
+                                  <p className='mt-1 break-all text-[9px] text-gray-400'>
+                                    Transaction ID: {transactionId}
+                                  </p>
+                                )}
+
+                                {payment.paymentMethod && (
+                                  <p className='mt-1 text-[10px] capitalize text-gray-500'>
+                                    Method: {payment.paymentMethod}
+                                  </p>
+                                )}
+                              </div>
                             </div>
 
-                            <div className='min-w-0'>
-                              <p className='truncate text-xs font-bold text-[#242424] sm:text-sm'>
-                                {payment.planName ||
-                                  payment.plan ||
-                                  'Subscription Payment'}
-                              </p>
+                            <div className='flex items-center justify-between gap-3 sm:flex-col sm:items-end'>
+                              <p className='flex items-center text-base font-extrabold text-[#242424]'>
+                                <IndianRupee size={14} />
 
-                              <p className='mt-1 text-[10px] text-gray-500 sm:text-xs'>
-                                {formatPaymentDate(
-                                  payment.date || payment.paymentDate
+                                {Number(payment.amount || 0).toLocaleString(
+                                  'en-IN'
                                 )}
                               </p>
 
-                              {payment.transactionId && (
-                                <p className='mt-1 break-all text-[9px] text-gray-400'>
-                                  ID: {payment.transactionId}
-                                </p>
-                              )}
+                              <span
+                                className={`rounded-full px-2.5 py-1 text-[9px] font-bold capitalize ${statusClass}`}
+                              >
+                                {payment.status || 'Unknown'}
+                              </span>
                             </div>
                           </div>
-
-                          <div className='flex items-center justify-between gap-3 sm:flex-col sm:items-end'>
-                            <p className='flex items-center text-base font-extrabold text-[#242424]'>
-                              <IndianRupee size={14} />
-                              {payment.amount ?? 0}
-                            </p>
-
-                            <span
-                              className={`rounded-full px-2.5 py-1 text-[9px] font-bold ${
-                                String(payment.status || '').toLowerCase() ===
-                                'paid'
-                                  ? 'bg-green-50 text-green-700'
-                                  : String(
-                                      payment.status || ''
-                                    ).toLowerCase() === 'pending'
-                                  ? 'bg-amber-50 text-amber-700'
-                                  : 'bg-red-50 text-red-700'
-                              }`}
-                            >
-                              {payment.status || 'Unknown'}
-                            </span>
-                          </div>
-                        </div>
-                      ))}
+                        )
+                      })}
                     </div>
                   ) : (
                     <div className='flex flex-col items-center justify-center rounded-2xl border border-dashed border-gray-200 bg-[#FAF7F0]/50 px-5 py-12 text-center sm:py-16'>
@@ -772,8 +1105,8 @@ const Profile = () => {
                       </h4>
 
                       <p className='mt-2 max-w-sm text-[10px] leading-5 text-gray-500 sm:text-xs'>
-                        Your daily, weekly or monthly subscription payments will
-                        appear here once payment records are available.
+                        Your subscription payments will appear here once payment
+                        records are available.
                       </p>
                     </div>
                   )}

@@ -12,6 +12,7 @@ import {
     fetchCustomerProfile,
     updateCustomerProfile,
     uploadCustomerProfileImage,
+    addCustomerAddress,
 } from "./customerAuthThunk";
 
 // ======================================
@@ -21,7 +22,7 @@ import {
 const initialState = {
     customer: null,
 
-    // Only for password reset flow
+    // Password reset
     resetToken: null,
 
     isAuthenticated: false,
@@ -34,12 +35,19 @@ const initialState = {
     profileLoading: false,
     profileUpdating: false,
 
+    // Address loading
+    addressAdding: false,
+
     // Profile image loading
     profileImageUploading: false,
 
     // Profile messages
     profileError: null,
     profileMessage: null,
+
+    // Address messages
+    addressError: null,
+    addressMessage: null,
 
     // Profile image error
     profileImageError: null,
@@ -103,6 +111,22 @@ const customerAuthSlice = createSlice({
         },
 
         // ======================================
+        // CLEAR ADDRESS ERROR
+        // ======================================
+
+        clearAddressError: (state) => {
+            state.addressError = null;
+        },
+
+        // ======================================
+        // CLEAR ADDRESS MESSAGE
+        // ======================================
+
+        clearAddressMessage: (state) => {
+            state.addressMessage = null;
+        },
+
+        // ======================================
         // CLEAR PROFILE IMAGE ERROR
         // ======================================
 
@@ -114,28 +138,8 @@ const customerAuthSlice = createSlice({
         // CLEAR CUSTOMER AUTHENTICATION
         // ======================================
 
-        clearCustomerAuth: (state) => {
-            state.customer = null;
-            state.resetToken = null;
-
-            state.isAuthenticated = false;
-
-            state.loading = false;
-            state.logoutLoading = false;
-
-            state.profileLoading = false;
-            state.profileUpdating = false;
-
-            state.profileImageUploading = false;
-
-            state.profileError = null;
-            state.profileMessage = null;
-
-            state.profileImageError = null;
-
-            state.error = null;
-            state.success = false;
-            state.message = null;
+        clearCustomerAuth: () => {
+            return { ...initialState };
         },
     },
 
@@ -217,7 +221,6 @@ const customerAuthSlice = createSlice({
 
                 state.customer = response?.customer || null;
 
-                // Authentication is established by HttpOnly cookie
                 state.isAuthenticated = Boolean(
                     response?.customer
                 );
@@ -336,9 +339,7 @@ const customerAuthSlice = createSlice({
             })
 
             .addCase(logoutCustomer.fulfilled, () => {
-                return {
-                    ...initialState,
-                };
+                return { ...initialState };
             })
 
             .addCase(logoutCustomer.rejected, (state, action) => {
@@ -379,7 +380,6 @@ const customerAuthSlice = createSlice({
                 state.profileError =
                     error?.message || error;
 
-                // Invalid or expired session
                 if (error?.status === 401) {
                     state.customer = null;
                     state.isAuthenticated = false;
@@ -433,13 +433,9 @@ const customerAuthSlice = createSlice({
                 const response =
                     action.payload?.data || action.payload;
 
-                // Update complete customer object
                 if (response?.customer) {
                     state.customer = response.customer;
-                }
-
-                // Update only profile image
-                else if (response?.profileImage && state.customer) {
+                } else if (response?.profileImage && state.customer) {
                     state.customer.profileImage = response.profileImage;
                 }
 
@@ -449,6 +445,38 @@ const customerAuthSlice = createSlice({
             .addCase(uploadCustomerProfileImage.rejected, (state, action) => {
                 state.profileImageUploading = false;
                 state.profileImageError = action.payload;
+            })
+
+            // =====================================
+            // ADD CUSTOMER ADDRESS
+            // =====================================
+
+            .addCase(addCustomerAddress.pending, (state) => {
+                state.addressAdding = true;
+                state.addressError = null;
+                state.addressMessage = null;
+            })
+
+            .addCase(addCustomerAddress.fulfilled, (state, action) => {
+                state.addressAdding = false;
+
+                const response =
+                    action.payload?.data || action.payload;
+
+                if (response?.customer) {
+                    state.customer = response.customer;
+                }
+
+                state.addressMessage =
+                    response?.message ||
+                    "Address added successfully.";
+
+                state.addressError = null;
+            })
+
+            .addCase(addCustomerAddress.rejected, (state, action) => {
+                state.addressAdding = false;
+                state.addressError = action.payload;
             });
     },
 });
@@ -464,6 +492,8 @@ export const {
     clearCustomerAuth,
     clearProfileError,
     clearProfileMessage,
+    clearAddressError,
+    clearAddressMessage,
     clearProfileImageError,
 } = customerAuthSlice.actions;
 

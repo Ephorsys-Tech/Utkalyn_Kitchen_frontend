@@ -3,6 +3,18 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 import api from "../../services/api";
 
 // ======================================
+// HELPER: ERROR MESSAGE
+// ======================================
+
+const getErrorMessage = (error, fallback) => {
+    return (
+        error.response?.data?.message ||
+        error.message ||
+        fallback
+    );
+};
+
+// ======================================
 // 1. CUSTOMER REGISTRATION
 // ======================================
 
@@ -18,8 +30,7 @@ export const registerCustomer = createAsyncThunk(
             return response.data;
         } catch (error) {
             return rejectWithValue(
-                error.response?.data?.message ||
-                "Customer registration failed."
+                getErrorMessage(error, "Customer registration failed.")
             );
         }
     }
@@ -41,8 +52,7 @@ export const verifyCustomerOtp = createAsyncThunk(
             return response.data;
         } catch (error) {
             return rejectWithValue(
-                error.response?.data?.message ||
-                "OTP verification failed."
+                getErrorMessage(error, "OTP verification failed.")
             );
         }
     }
@@ -67,8 +77,7 @@ export const loginCustomer = createAsyncThunk(
             return response.data;
         } catch (error) {
             return rejectWithValue(
-                error.response?.data?.message ||
-                "Customer login failed."
+                getErrorMessage(error, "Customer login failed.")
             );
         }
     }
@@ -90,8 +99,10 @@ export const forgotPasswordCustomer = createAsyncThunk(
             return response.data;
         } catch (error) {
             return rejectWithValue(
-                error.response?.data?.message ||
-                "Unable to process forgot password request."
+                getErrorMessage(
+                    error,
+                    "Unable to process forgot password request."
+                )
             );
         }
     }
@@ -113,8 +124,10 @@ export const verifyForgotOtpCustomer = createAsyncThunk(
             return response.data;
         } catch (error) {
             return rejectWithValue(
-                error.response?.data?.message ||
-                "Forgot password OTP verification failed."
+                getErrorMessage(
+                    error,
+                    "Forgot password OTP verification failed."
+                )
             );
         }
     }
@@ -136,8 +149,7 @@ export const resetPasswordCustomer = createAsyncThunk(
             return response.data;
         } catch (error) {
             return rejectWithValue(
-                error.response?.data?.message ||
-                "Unable to reset password."
+                getErrorMessage(error, "Unable to reset password.")
             );
         }
     }
@@ -161,8 +173,6 @@ export const logoutCustomer = createAsyncThunk(
 
             return response.data;
         } catch (error) {
-            // If the token has expired, allow the frontend
-            // to clear its local authentication state.
             if (error.response?.status === 401) {
                 return {
                     success: true,
@@ -172,8 +182,7 @@ export const logoutCustomer = createAsyncThunk(
             }
 
             return rejectWithValue(
-                error.response?.data?.message ||
-                "Unable to logout. Please try again."
+                getErrorMessage(error, "Unable to logout. Please try again.")
             );
         }
     }
@@ -197,9 +206,10 @@ export const fetchCustomerProfile = createAsyncThunk(
             return response.data;
         } catch (error) {
             return rejectWithValue({
-                message:
-                    error.response?.data?.message ||
-                    "Unable to fetch customer profile.",
+                message: getErrorMessage(
+                    error,
+                    "Unable to fetch customer profile."
+                ),
                 status: error.response?.status || 500,
             });
         }
@@ -225,8 +235,7 @@ export const updateCustomerProfile = createAsyncThunk(
             return response.data;
         } catch (error) {
             return rejectWithValue(
-                error.response?.data?.message ||
-                "Unable to update customer profile."
+                getErrorMessage(error, "Unable to update customer profile.")
             );
         }
     }
@@ -246,7 +255,6 @@ export const uploadCustomerProfileImage = createAsyncThunk(
 
             const formData = new FormData();
 
-            // Must match upload.single("profileImage")
             formData.append("profileImage", imageFile);
 
             const response = await api.patch(
@@ -260,10 +268,32 @@ export const uploadCustomerProfileImage = createAsyncThunk(
             return response.data;
         } catch (error) {
             return rejectWithValue(
-                error.response?.data?.message ||
-                error.response?.data?.error ||
-                error.message ||
-                "Profile image upload failed."
+                getErrorMessage(error, "Profile image upload failed.")
+            );
+        }
+    }
+);
+
+// ======================================
+// 11. ADD CUSTOMER ADDRESS
+// ======================================
+
+export const addCustomerAddress = createAsyncThunk(
+    "customerAuth/addCustomerAddress",
+    async (addressData, { rejectWithValue }) => {
+        try {
+            const response = await api.post(
+                "/customer/addresses",
+                addressData,
+                {
+                    withCredentials: true,
+                }
+            );
+
+            return response.data;
+        } catch (error) {
+            return rejectWithValue(
+                getErrorMessage(error, "Unable to add new address.")
             );
         }
     }
