@@ -8,7 +8,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 
-import aboutImage from "../../assets/aboutImage.png";
+import aboutImage from "../../assets/aboutimage.png";
 
 const features = [
   {
