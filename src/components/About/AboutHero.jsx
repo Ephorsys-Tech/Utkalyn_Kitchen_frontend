@@ -40,7 +40,7 @@ const AboutHero = () => {
          
 
           {/* Heading */}
-          <h1 className="mt-1 text-4xl font-extrabold leading-[1.15] tracking-tight text-white sm:text-5xl lg:text-6xl">
+          <h1 className="mt-3 text-4xl font-extrabold leading-[1.15] tracking-tight text-white sm:text-5xl lg:text-6xl">
             Good Food,
             <span className="block text-red-200">
               Better Everyday.

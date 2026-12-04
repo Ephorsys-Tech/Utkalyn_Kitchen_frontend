@@ -6,6 +6,7 @@ import Package from '../web/pages/Package'
 import Contact from '../web/pages/Contact'
 import NotFound from '../NotFound'
 import MainLayout from '../layouts/MainLayout'
+import PackageDetails from '../web/pages/PackageDetails'
 
 const PublicRoutes = (
   <Route path='/' element={<MainLayout />}>
@@ -13,6 +14,7 @@ const PublicRoutes = (
     <Route path='/menu' element={<Menu />} />
     <Route path='/about' element={<About />} />
     <Route path='/packages' element={<Package />} />
+    <Route path='/packages/:slug' element={<PackageDetails />} />
     <Route path='/contact' element={<Contact />} />
     <Route path='*' element={<NotFound />} />
   </Route>

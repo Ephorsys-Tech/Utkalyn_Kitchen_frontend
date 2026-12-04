@@ -16,7 +16,7 @@ const fadeUp = {
 
 const HeroSection = () => {
   return (
-    <section className="relative isolate min-h-[100svh] overflow-hidden bg-white lg:h-[100svh] lg:min-h-[580px]">
+    <section className="relative isolate min-h-[85svh] overflow-hidden bg-white lg:h-[89svh] lg:min-h-[570px]">
 
       {/* Top Right Red Background Shape */}
       <div
@@ -27,7 +27,7 @@ const HeroSection = () => {
       />
 
       {/* Main Hero Content */}
-      <div className="relative mx-auto grid min-h-[100svh] w-full grid-cols-1 items-center gap-2 px-5 pb-8 pt-[76px] sm:px-8 lg:h-full lg:min-h-0 lg:grid-cols-2 lg:gap-8 lg:px-14 lg:pb-10 lg:pt-10 xl:px-20">
+      <div className="relative mx-auto grid min-h-svh w-full grid-cols-1 items-center gap-2 px-5 pb-8 pt-[1px] sm:px-8 lg:h-full lg:min-h-0 lg:grid-cols-2 lg:gap-8 lg:px-14 lg:pb-10 lg:pt-1 xl:px-20">
 
         {/* Left Content */}
         <motion.div

@@ -1,190 +1,385 @@
-import { Link } from "react-router-dom";
+import { useEffect, useMemo, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import { useNavigate } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import {
-  ArrowRight,
-  Check,
+  Clock3,
   CalendarDays,
-  CalendarRange,
   CalendarCheck,
-} from "lucide-react";
-import { motion } from "framer-motion";
+  Sun,
+  Moon,
+  Utensils,
+  Check,
+  ArrowRight,
+  ChevronDown,
+  ChevronUp,
+  RefreshCw,
+  PackageOpen
+} from 'lucide-react'
 
-const plans = [
+import { fetchAllPackages } from '../../redux/features/package/packageThunk'
+
+const TABS = [
   {
-    id: 1,
-    name: "Daily Plan",
-    subtitle: "Fresh meals for a single day.",
-    description:
-      "Perfect for trying our meals or enjoying a convenient meal whenever you need one.",
-    price: "149",
-    duration: "/ day",
-    icon: CalendarDays,
-    features: [
-      "Freshly prepared meals",
-      "Choose your meal preferences",
-      "Convenient daily ordering",
-      "No long-term commitment",
-    ],
-    button: "Choose Daily Plan",
-    popular: false,
+    id: 'trial',
+    label: 'Trial',
+    icon: Clock3
   },
   {
-    id: 2,
-    name: "Weekly Plan",
-    subtitle: "Your week, sorted with fresh food.",
-    description:
-      "Enjoy delicious meals throughout the week without worrying about daily food planning.",
-    price: "899",
-    duration: "/ week",
-    icon: CalendarRange,
-    features: [
-      "Fresh meals throughout the week",
-      "Flexible meal scheduling",
-      "Pause or skip when needed",
-      "Easy subscription management",
-    ],
-    button: "Choose Weekly Plan",
-    popular: true,
+    id: 'weekly',
+    label: 'Weekly',
+    icon: CalendarDays
   },
   {
-    id: 3,
-    name: "Monthly Plan",
-    subtitle: "Everyday convenience, all month.",
-    description:
-      "A hassle-free option for making fresh, quality meals part of your everyday routine.",
-    price: "3,299",
-    duration: "/ month",
-    icon: CalendarCheck,
-    features: [
-      "Regular fresh meal delivery",
-      "Convenient monthly subscription",
-      "Flexible pause and skip options",
-      "Simple subscription management",
-    ],
-    button: "Choose Monthly Plan",
-    popular: false,
-  },
-];
+    id: 'monthly',
+    label: 'Monthly',
+    icon: CalendarCheck
+  }
+]
 
 const MealPlans = () => {
+  const dispatch = useDispatch()
+  const navigate = useNavigate()
+
+  const { packages = [], loading, error } = useSelector(state => state.package)
+
+  const [activeTab, setActiveTab] = useState('trial')
+  const [expandedCards, setExpandedCards] = useState([])
+
+  // Fetch packages
+  useEffect(() => {
+    dispatch(fetchAllPackages({ isActive: true }))
+  }, [dispatch])
+
+  // Filter active packages by plan type
+  const filteredPackages = useMemo(() => {
+    return packages
+      .filter(item => item.isActive !== false && item.planType === activeTab)
+      .sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
+  }, [packages, activeTab])
+
+  // Currency formatter
+  const formatPrice = price => {
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: 'INR',
+      maximumFractionDigits: 0
+    }).format(price || 0)
+  }
+
+  // Meal preference label
+  const getMealLabel = preference => {
+    const labels = {
+      both: 'Lunch + Dinner',
+      lunch: 'Lunch Only',
+      dinner: 'Dinner Only'
+    }
+
+    return labels[preference] || 'Meal Subscription'
+  }
+
+  // Meal preference icon
+  const getMealIcon = preference => {
+    if (preference === 'lunch') return Sun
+    if (preference === 'dinner') return Moon
+    return Utensils
+  }
+
+  // Calculate per-day price
+  const getDailyPrice = (price, duration) => {
+    if (!duration) return 0
+    return Math.round(price / duration)
+  }
+
+  // Expand / collapse features
+  const toggleFeatures = id => {
+    setExpandedCards(previous =>
+      previous.includes(id)
+        ? previous.filter(item => item !== id)
+        : [...previous, id]
+    )
+  }
+
+  // Navigate to package details
+  const handleChoosePlan = item => {
+    if (!item?.slug) return
+
+    navigate(`/packages/${item.slug}`)
+  }
+
   return (
     <section
-      id="plans"
-      className="bg-white px-5 py-15 sm:px-8 lg:px-14 xl:px-20"
+      id='meal-plans'
+      className='bg-[#FFFCF8] px-4 py-12 sm:px-8 sm:py-16 lg:px-14 xl:px-20'
     >
-      <div className="mx-auto">
+      <div className='mx-auto max-w-[1240px]'>
         {/* Section Heading */}
         <motion.div
-          initial={{ opacity: 0, y: 25 }}
+          initial={{ opacity: 0, y: 15 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="mx-auto mb-11 max-w-2xl text-center"
+          transition={{ duration: 0.5 }}
+          className='mx-auto mb-8 max-w-2xl text-center'
         >
-          <h2 className="mt-5 text-3xl font-extrabold leading-tight text-[#242424] sm:text-4xl lg:text-5xl">
-            Fresh Meals,
-            <span className="text-red-600"> Your Way</span>
+          <span className='text-xs font-bold uppercase tracking-[0.18em] text-red-600'>
+            Our Subscription Plans
+          </span>
+
+          <h2 className='mt-3 text-3xl font-extrabold text-[#242424] sm:text-4xl lg:text-5xl'>
+            Choose Your Perfect
+            <span className='text-red-600'> Meal Plan</span>
           </h2>
+
+          <p className='mt-4 text-sm leading-7 text-gray-500 sm:text-base'>
+            Enjoy freshly prepared meals every day. Select a subscription that
+            fits your routine, taste and lifestyle.
+          </p>
         </motion.div>
 
-        {/* Plan Cards */}
-        <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-3">
-          {plans.map((plan, index) => {
-            const Icon = plan.icon;
+        {/* Tabs */}
+        <div className='mb-10 flex justify-center'>
+          <div className='inline-flex max-w-full gap-1 overflow-x-auto rounded-2xl bg-gray-100 p-1.5'>
+            {TABS.map(tab => {
+              const Icon = tab.icon
+              const count = packages.filter(
+                item => item.planType === tab.id && item.isActive !== false
+              ).length
 
-            return (
-              <motion.div
-                key={plan.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.55, delay: index * 0.12 }}
-                whileHover={{ y: -7 }}
-                className={`relative flex flex-col overflow-hidden rounded-3xl border p-7 transition-shadow duration-300 sm:p-8 ${
-                  plan.popular
-                    ? "border-red-600 bg-[#FFF9ED] shadow-xl shadow-red-100/70"
-                    : "border-red-100 bg-white shadow-md shadow-gray-100 hover:shadow-xl"
-                }`}
+              const active = activeTab === tab.id
+
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => {
+                    setActiveTab(tab.id)
+                    setExpandedCards([])
+                  }}
+                  className={`flex shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-all sm:min-w-[140px] sm:px-6 ${
+                    active
+                      ? 'bg-red-600 text-white shadow-md'
+                      : 'text-gray-600 hover:bg-white hover:text-red-600'
+                  }`}
+                >
+                  <Icon size={16} />
+
+                  {tab.label}
+
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[10px] ${
+                      active
+                        ? 'bg-white/20 text-white'
+                        : 'bg-white text-gray-500'
+                    }`}
+                  >
+                    {count}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        {/* Loading State */}
+        {loading && packages.length === 0 ? (
+          <div className='grid gap-6 md:grid-cols-2 xl:grid-cols-3'>
+            {[1, 2, 3].map(item => (
+              <div
+                key={item}
+                className='overflow-hidden rounded-3xl border border-gray-100 bg-white p-6'
               >
-                {plan.popular && (
-                  <div className="absolute right-0 top-0 rounded-bl-2xl bg-red-600 px-5 py-2 text-xs font-bold uppercase tracking-wider text-white">
-                    Most Popular
+                <div className='h-10 w-28 animate-pulse rounded-full bg-gray-100' />
+                <div className='mt-7 h-6 w-2/3 animate-pulse rounded bg-gray-100' />
+                <div className='mt-4 h-4 w-full animate-pulse rounded bg-gray-100' />
+                <div className='mt-2 h-4 w-4/5 animate-pulse rounded bg-gray-100' />
+                <div className='mt-7 h-20 animate-pulse rounded-2xl bg-[#FAF7F0]' />
+                <div className='mt-7 h-12 animate-pulse rounded-xl bg-gray-100' />
+              </div>
+            ))}
+          </div>
+        ) : error && packages.length === 0 ? (
+          /* Error State */
+          <div className='rounded-3xl border border-red-100 bg-white px-5 py-14 text-center'>
+            <RefreshCw size={34} className='mx-auto text-red-400' />
+
+            <h3 className='mt-4 text-lg font-bold text-[#242424]'>
+              Unable to load packages
+            </h3>
+
+            <p className='mt-2 text-sm text-gray-500'>{error}</p>
+
+            <button
+              onClick={() => dispatch(fetchAllPackages({ isActive: true }))}
+              className='mt-6 inline-flex items-center gap-2 rounded-full bg-red-600 px-6 py-3 text-sm font-bold text-white hover:bg-red-700'
+            >
+              <RefreshCw size={15} />
+              Try Again
+            </button>
+          </div>
+        ) : filteredPackages.length === 0 ? (
+          /* Empty State */
+          <div className='rounded-3xl border border-gray-100 bg-white px-5 py-16 text-center'>
+            <div className='mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50 text-red-500'>
+              <PackageOpen size={30} />
+            </div>
+
+            <h3 className='mt-5 text-xl font-extrabold text-[#242424]'>
+              No {activeTab} plans available
+            </h3>
+
+            <p className='mt-2 text-sm text-gray-500'>
+              We're currently updating our subscription options. Please check
+              back soon.
+            </p>
+          </div>
+        ) : (
+          /* Package Cards */
+          <div className='grid items-stretch gap-6 md:grid-cols-2 xl:grid-cols-3'>
+            {filteredPackages.map((item, index) => {
+              const expanded = expandedCards.includes(item._id)
+              const Icon = getMealIcon(item.mealPreference)
+
+              const features = [
+                ...(item.features || []),
+                'Veg or Non-Veg Preference'
+              ]
+
+              const visibleFeatures = expanded ? features : features.slice(0, 3)
+
+              return (
+                <motion.article
+                  key={item._id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{
+                    duration: 0.4,
+                    delay: index * 0.08
+                  }}
+                  className='flex h-full flex-col rounded-3xl border border-gray-200 bg-white p-5 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:p-6'
+                >
+                  {/* Package Labels */}
+                  <div className='flex flex-wrap items-center gap-2'>
+                    <div className='flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-red-600'>
+                      {activeTab === 'trial' ? (
+                        <Clock3 size={19} />
+                      ) : activeTab === 'weekly' ? (
+                        <CalendarDays size={19} />
+                      ) : (
+                        <CalendarCheck size={19} />
+                      )}
+                    </div>
+
+                    <span className='rounded-full border border-red-100 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-600'>
+                      <Icon size={12} className='mr-1 inline' />
+                      {getMealLabel(item.mealPreference)}
+                    </span>
                   </div>
-                )}
 
-                {/* Icon */}
-                <div
-                  className={`mb-3 flex h-14 w-14 items-center justify-center rounded-2xl ${
-                    plan.popular
-                      ? "bg-red-600 text-white"
-                      : "bg-red-50 text-red-600"
-                  }`}
-                >
-                  <Icon size={27} strokeWidth={1.8} />
-                </div>
+                  {/* Package Name */}
+                  <h3 className='mt-5 text-xl font-extrabold text-[#242424]'>
+                    {item.name}
+                  </h3>
 
-                <h3 className="text-2xl font-bold text-[#242424]">
-                  {plan.name}
-                </h3>
+                  <p className='mt-2 min-h-[48px] text-sm leading-6 text-gray-500'>
+                    {item.description ||
+                      `Enjoy freshly prepared daily ${getMealLabel(
+                        item.mealPreference
+                      ).toLowerCase()} with your preferred food choice.`}
+                  </p>
 
-                <p className="mt-2 text-sm font-semibold text-red-700">
-                  {plan.subtitle}
-                </p>
+                  {/* Pricing */}
+                  <div className='mt-5 flex items-center justify-between gap-2 rounded-2xl bg-[#FFF9ED] p-4'>
+                    <div>
+                      <h4 className='text-2xl font-extrabold text-[#242424] sm:text-3xl'>
+                        {formatPrice(item.price)}
+                      </h4>
 
-                <p className="mt-4 min-h-[72px] text-sm leading-7 text-gray-500">
-                  {plan.description}
-                </p>
+                      <p className='mt-1 text-xs font-medium text-gray-500'>
+                        for {item.durationDays} days
+                      </p>
+                    </div>
 
-                {/* Price */}
-                <div className="mt-1 flex items-baseline gap-2">
-                  <span className="text-4xl font-extrabold text-[#242424]">
-                    ₹{plan.price}
-                  </span>
-                  <span className="text-sm font-medium text-gray-500">
-                    {plan.duration}
-                  </span>
-                </div>
+                    <span className='shrink-0 rounded-full border border-red-100 bg-white px-3 py-2 text-[11px] font-bold text-red-600'>
+                      ≈{' '}
+                      {formatPrice(
+                        getDailyPrice(item.price, item.durationDays)
+                      )}
+                      /day
+                    </span>
+                  </div>
 
-                <div className="my-3 border-t border-dashed border-red-200" />
+                  {/* Features */}
+                  <div className='mt-5 flex-1'>
+                    <div className='space-y-3'>
+                      {visibleFeatures.map((feature, featureIndex) => (
+                        <div
+                          key={`${item._id}-${featureIndex}`}
+                          className='flex items-start gap-2.5'
+                        >
+                          <span className='mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600'>
+                            <Check size={11} strokeWidth={3} />
+                          </span>
 
-                <p className="mb-5 text-sm font-bold text-[#242424]">
-                  What's included
-                </p>
+                          <p className='text-sm leading-5 text-gray-600'>
+                            {feature}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
 
-                <ul className="flex-1 space-y-4">
-                  {plan.features.map((feature) => (
-                    <li
-                      key={feature}
-                      className="flex items-start gap-3 text-sm text-gray-600"
-                    >
-                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-700">
-                        <Check size={13} strokeWidth={3} />
+                    {features.length > 3 && (
+                      <button
+                        onClick={() => toggleFeatures(item._id)}
+                        className='mt-5 inline-flex items-center gap-1 text-sm font-bold text-red-600 hover:text-red-700'
+                      >
+                        {expanded ? 'Show less' : 'Show more'}
+
+                        {expanded ? (
+                          <ChevronUp size={16} />
+                        ) : (
+                          <ChevronDown size={16} />
+                        )}
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Duration and CTA */}
+                  <div className='mt-6 border-t border-gray-100 pt-5'>
+                    <div className='mb-4 flex items-center justify-between text-xs text-gray-500'>
+                      <span className='flex items-center gap-1.5'>
+                        <CalendarDays size={14} />
+                        {item.durationDays} Days Service
                       </span>
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
 
-                <Link
-                  to="/menu"
-                  className={`group mt-9 flex w-full items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-bold transition-all duration-300 ${
-                    plan.popular
-                      ? "bg-red-600 text-white shadow-md shadow-red-200 hover:bg-red-700"
-                      : "border border-red-600 text-red-700 hover:bg-red-600 hover:text-white"
-                  }`}
-                >
-                  {plan.button}
-                  <ArrowRight
-                    size={17}
-                    className="transition-transform duration-300 group-hover:translate-x-1"
-                  />
-                </Link>
-              </motion.div>
-            );
-          })}
+                      <span className='font-semibold capitalize'>
+                        {item.planType} Plan
+                      </span>
+                    </div>
+
+                    <button
+                      onClick={() => handleChoosePlan(item)}
+                      className='flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 px-5 py-4 text-sm font-bold text-white transition-all duration-300 hover:bg-green-700 hover:shadow-lg'
+                    >
+                      Choose this plan
+                      <ArrowRight size={17} />
+                    </button>
+                  </div>
+                </motion.article>
+              )
+            })}
+          </div>
+        )}
+
+        {/* Bottom Note */}
+        <div className='mt-10 text-center'>
+          <p className='text-xs leading-6 text-gray-400 sm:text-sm'>
+            All meals are freshly prepared. Choose your preferred food type
+            after selecting a subscription package.
+          </p>
         </div>
       </div>
     </section>
-  );
-};
+  )
+}
 
-export default MealPlans;
+export default MealPlans

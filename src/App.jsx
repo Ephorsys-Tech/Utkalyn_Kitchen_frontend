@@ -1,11 +1,17 @@
-import ScrollToTop from "./components/ScrollToTop"
-import AppRoutes from "./routes"
+import ScrollToTop from './components/ScrollToTop'
+import Toaster from './components/Toaster'
+import AppRoutes from './routes'
+import AuthBootstrap from './components/AuthBootstrap'
 
 const App = () => {
   return (
     <>
       <ScrollToTop />
-      <AppRoutes />
+      <Toaster />
+
+      <AuthBootstrap>
+        <AppRoutes />
+      </AuthBootstrap>
     </>
   )
 }

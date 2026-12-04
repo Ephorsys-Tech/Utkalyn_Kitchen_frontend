@@ -1,13 +1,13 @@
 
 import { motion } from "framer-motion";
-import { ArrowDownRight, MessageCircle } from "lucide-react";
+import {  MessageCircle } from "lucide-react";
 
 import foodHero from "../../assets/food-hero.png";
 
 const ContactHero = () => {
   return (
     <section className="relative overflow-hidden bg-[#FAF7F0]">
-      <div className="relative grid min-h-[500px] items-center gap-12 px-5 py-16 sm:px-8 sm:py-25 lg:min-h-[560px] lg:grid-cols-2 lg:gap-10 lg:px-14 xl:px-20">
+      <div className="relative grid min-h-[500px] items-center gap-12 px-5 py-18 sm:px-8 sm:py-25 lg:min-h-[560px] lg:grid-cols-2 lg:gap-10 lg:px-14 xl:px-20">
 
         {/* LEFT CONTENT */}
         <motion.div
