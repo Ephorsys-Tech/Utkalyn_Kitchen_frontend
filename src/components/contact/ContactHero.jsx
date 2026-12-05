@@ -2,7 +2,7 @@
 import { motion } from "framer-motion";
 import {  MessageCircle } from "lucide-react";
 
-import foodHero from "../../assets/food-hero.png";
+import foodHero from "../../assets/foodhero.png";
 
 const ContactHero = () => {
   return (
