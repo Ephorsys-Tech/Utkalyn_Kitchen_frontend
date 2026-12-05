@@ -20,7 +20,6 @@ import {
 import SEO from '../../components/SEO'
 
 import {
-  createCustomerSubscription,
   createCustomerPaymentOrder,
   verifyCustomerPayment
 } from '../../redux/features/customerSubscription/customerSubscriptionThunk'
@@ -93,19 +92,14 @@ const SubscriptionPayment = () => {
   // REDUX STATE
   // ======================================
 
-  const {
-    subscriptionLoading,
-    paymentOrderLoading,
-    paymentVerificationLoading
-  } = useSelector(state => state.customerSubscription)
+  const { paymentOrderLoading, paymentVerificationLoading } = useSelector(
+    state => state.customerSubscription
+  )
 
   const [checkoutStarting, setCheckoutStarting] = useState(false)
 
   const isPaymentProcessing =
-    subscriptionLoading ||
-    paymentOrderLoading ||
-    paymentVerificationLoading ||
-    checkoutStarting
+    paymentOrderLoading || paymentVerificationLoading || checkoutStarting
 
   // ======================================
   // ORDER DETAILS
@@ -146,16 +140,13 @@ const SubscriptionPayment = () => {
       : 'Not specified'
 
   // ======================================
-  // HANDLE PAYMENT
+  // HANDLE PAYMENT - PAYMENT FIRST FLOW
   // ======================================
 
   const handlePayNow = async () => {
     if (isPaymentProcessing) return
 
-    // ======================================
-    // VALIDATE ORDER DETAILS
-    // ======================================
-
+    // Validate checkout details before creating the Razorpay order.
     if (
       !order.packageId ||
       !order.foodPreference ||
@@ -179,10 +170,7 @@ const SubscriptionPayment = () => {
     setCheckoutStarting(true)
 
     try {
-      // ======================================
       // STEP 1: LOAD RAZORPAY SCRIPT
-      // ======================================
-
       const scriptLoaded = await loadRazorpayScript()
 
       if (!scriptLoaded) {
@@ -191,33 +179,17 @@ const SubscriptionPayment = () => {
         )
       }
 
-      // ======================================
-      // STEP 2: CREATE CUSTOMER SUBSCRIPTION
-      // ======================================
-
-      const subscriptionPayload = {
+      // STEP 2: CREATE PAYMENT ORDER WITH CHECKOUT DETAILS.
+      // No subscription is created at this stage.
+      const checkoutPayload = {
         packageId: order.packageId,
         foodPreference: order.foodPreference,
         startDate: order.startDate,
         deliveryDetails: order.deliveryDetails
       }
 
-      const subscriptionResponse = await dispatch(
-        createCustomerSubscription(subscriptionPayload)
-      ).unwrap()
-
-      const subscription = subscriptionResponse?.data?.subscription
-
-      if (!subscription?._id) {
-        throw new Error('Unable to create subscription. Please try again.')
-      }
-
-      // ======================================
-      // STEP 3: CREATE RAZORPAY PAYMENT ORDER
-      // ======================================
-
       const orderResponse = await dispatch(
-        createCustomerPaymentOrder(subscription._id)
+        createCustomerPaymentOrder(checkoutPayload)
       ).unwrap()
 
       const razorpayDetails = orderResponse?.data?.razorpay
@@ -230,21 +202,13 @@ const SubscriptionPayment = () => {
         throw new Error('Unable to generate Razorpay payment order.')
       }
 
-      // ======================================
-      // STEP 4: RAZORPAY CHECKOUT OPTIONS
-      // ======================================
-
+      // STEP 3: CONFIGURE RAZORPAY CHECKOUT
       const options = {
         key: razorpayDetails.key,
-
         amount: razorpayDetails.amount,
-
-        currency: razorpayDetails.currency,
-
+        currency: razorpayDetails.currency || currency,
         name: 'Utkalyn Kitchen',
-
         description: `Subscription - ${packageName}`,
-
         order_id: razorpayDetails.orderId,
 
         prefill: {
@@ -254,42 +218,38 @@ const SubscriptionPayment = () => {
         },
 
         notes: {
-          subscriptionId: subscription._id
+          packageId: order.packageId
         },
 
         theme: {
           color: '#e23744'
         },
 
-        // ======================================
-        // STEP 5: PAYMENT SUCCESS HANDLER
-        // ======================================
-
+        // STEP 4: VERIFY PAYMENT ON THE BACKEND.
+        // Backend creates and activates the subscription only after
+        // confirming the captured payment and valid Razorpay signature.
         handler: async function (response) {
           try {
             const verificationResponse = await dispatch(
               verifyCustomerPayment({
                 razorpay_order_id: response.razorpay_order_id,
-
                 razorpay_payment_id: response.razorpay_payment_id,
-
                 razorpay_signature: response.razorpay_signature
               })
             ).unwrap()
 
+            const verifiedPayment = verificationResponse?.data?.payment
+            const createdSubscription = verificationResponse?.data?.subscription
+
             if (
               !verificationResponse?.success ||
-              verificationResponse?.data?.payment?.status !== 'paid' ||
-              verificationResponse?.data?.subscription?.status !== 'active'
+              verifiedPayment?.status !== 'paid' ||
+              createdSubscription?.status !== 'active'
             ) {
               throw new Error(
-                'Payment verification is not complete. Please contact support.'
+                'Payment verification is not complete. Please contact support before making another payment.'
               )
             }
-
-            // ======================================
-            // PAYMENT SUCCESS
-            // ======================================
 
             toast.success('Payment successful! Your subscription is activated.')
 
@@ -308,14 +268,11 @@ const SubscriptionPayment = () => {
           }
         },
 
-        // ======================================
-        // CHECKOUT MODAL DISMISS
-        // ======================================
-
+        // CUSTOMER CLOSES THE CHECKOUT WINDOW
         modal: {
           ondismiss: function () {
             toast(
-              'Payment window closed. Your subscription is still pending.',
+              'Payment window closed. No subscription has been created. You can try again.',
               {
                 icon: 'ℹ️',
                 duration: 4500
@@ -325,15 +282,8 @@ const SubscriptionPayment = () => {
         }
       }
 
-      // ======================================
-      // STEP 6: INITIALIZE RAZORPAY
-      // ======================================
-
+      // STEP 5: OPEN RAZORPAY CHECKOUT
       const razorpayInstance = new window.Razorpay(options)
-
-      // ======================================
-      // PAYMENT FAILED EVENT
-      // ======================================
 
       razorpayInstance.on('payment.failed', function (response) {
         console.error('Razorpay payment failed:', response.error)
@@ -342,10 +292,6 @@ const SubscriptionPayment = () => {
           response.error?.description || 'Payment failed. Please try again.'
         )
       })
-
-      // ======================================
-      // OPEN CHECKOUT
-      // ======================================
 
       razorpayInstance.open()
     } catch (error) {

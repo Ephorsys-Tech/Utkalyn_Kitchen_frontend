@@ -16,6 +16,7 @@ const getErrorMessage = (error, fallback) => {
 
 // ======================================
 // 1. CREATE CUSTOMER SUBSCRIPTION
+// Existing functionality retained
 // ======================================
 
 export const createCustomerSubscription = createAsyncThunk(
@@ -39,15 +40,16 @@ export const createCustomerSubscription = createAsyncThunk(
 
 // ======================================
 // 2. CREATE RAZORPAY PAYMENT ORDER
+// Payment-first flow
 // ======================================
 
 export const createCustomerPaymentOrder = createAsyncThunk(
     "customerSubscription/createCustomerPaymentOrder",
-    async (subscriptionId, { rejectWithValue }) => {
+    async (checkoutData, { rejectWithValue }) => {
         try {
             const response = await api.post(
                 "/customer/payments/create-order",
-                { subscriptionId },
+                checkoutData,
                 { withCredentials: true }
             );
 
@@ -107,7 +109,6 @@ export const fetchCustomerPaymentHistory = createAsyncThunk(
 
 // ======================================
 // 5. FETCH ALL CUSTOMER SUBSCRIPTIONS
-// GET /customer/subscriptions
 // ======================================
 
 export const fetchCustomerSubscriptions = createAsyncThunk(
@@ -131,11 +132,9 @@ export const fetchCustomerSubscriptions = createAsyncThunk(
     }
 );
 
-
-
 // ======================================
 // 6. DELETE CUSTOMER SUBSCRIPTION
-// DELETE /customer/subscriptions/:subscriptionId
+// Existing functionality retained
 // ======================================
 
 export const deleteCustomerSubscription = createAsyncThunk(
