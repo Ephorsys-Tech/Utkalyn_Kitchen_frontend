@@ -1,34 +1,49 @@
 
-import { configureStore } from '@reduxjs/toolkit'
+import { configureStore } from "@reduxjs/toolkit";
 
 import {
     persistStore,
     persistReducer
-} from 'redux-persist'
+} from "redux-persist";
 
-import storageModule from 'redux-persist/lib/storage'
+import storageModule from "redux-persist/lib/storage";
 
-import rootReducer from './rootReducer'
+import rootReducer from "./rootReducer";
 
-// Handle Vite module interop
-const storage = storageModule?.default || storageModule
+// ======================================
+// HANDLE VITE MODULE INTEROP
+// ======================================
 
-// Redux Persist configuration
+const storage = storageModule?.default || storageModule;
+
+// ======================================
+// REDUX PERSIST CONFIGURATION
+// ======================================
+
 const persistConfig = {
-    key: 'root',
+    key: "root",
     storage,
 
     // Never persist authentication state
-    blacklist: ['auth', 'customerAuth']
-}
+    blacklist: [
+        "auth",
+        "customerAuth"
+    ]
+};
 
-// Persisted reducer
+// ======================================
+// PERSISTED REDUCER
+// ======================================
+
 const persistedReducer = persistReducer(
     persistConfig,
     rootReducer
-)
+);
 
-// Configure Redux Store
+// ======================================
+// CONFIGURE REDUX STORE
+// ======================================
+
 export const store = configureStore({
     reducer: persistedReducer,
 
@@ -36,7 +51,10 @@ export const store = configureStore({
         getDefaultMiddleware({
             serializableCheck: false
         })
-})
+});
 
-// Redux Persist
-export const persistor = persistStore(store)
+// ======================================
+// REDUX PERSIST
+// ======================================
+
+export const persistor = persistStore(store);

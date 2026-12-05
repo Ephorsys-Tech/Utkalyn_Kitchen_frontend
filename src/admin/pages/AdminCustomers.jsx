@@ -1,793 +1,505 @@
+import { useEffect, useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import { useNavigate } from 'react-router-dom'
 
-import { useMemo, useState } from "react";
 import {
   Users,
-  UserCheck,
-  UserX,
   Search,
-  SlidersHorizontal,
-  MoreHorizontal,
+  X,
   Eye,
   Pencil,
-  Trash2,
-  X,
-  Phone,
-  Mail,
-  ChevronDown,
-} from "lucide-react";
+  AlertCircle,
+  ChevronLeft,
+  ChevronRight,
+  RefreshCw
+} from 'lucide-react'
 
-const initialCustomers = [
-  {
-    id: 1,
-    name: "Priya Sharma",
-    email: "priya@gmail.com",
-    phone: "+91 9876543210",
-    active: true,
-  },
-  {
-    id: 2,
-    name: "Rahul Das",
-    email: "rahul@gmail.com",
-    phone: "+91 9123456789",
-    active: true,
-  },
-  {
-    id: 3,
-    name: "Sneha Patel",
-    email: "sneha@gmail.com",
-    phone: "+91 9988776655",
-    active: false,
-  },
-  {
-    id: 4,
-    name: "Amit Kumar",
-    email: "amit@gmail.com",
-    phone: "+91 9090909090",
-    active: true,
-  },
-  {
-    id: 5,
-    name: "Neha Singh",
-    email: "neha@gmail.com",
-    phone: "+91 9876501234",
-    active: false,
-  },
-  {
-    id: 6,
-    name: "Rohan Mehta",
-    email: "rohan@gmail.com",
-    phone: "+91 9876123450",
-    active: true,
-  },
-];
+import { fetchAdminCustomers } from '../../redux/features/adminCustomer/adminCustomerThunk'
 
-const Customers = () => {
-  const [customers, setCustomers] = useState(initialCustomers);
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("all");
-  const [openMenu, setOpenMenu] = useState(null);
-  const [selectedCustomer, setSelectedCustomer] = useState(null);
-  const [modalType, setModalType] = useState("");
-  const [editForm, setEditForm] = useState({
-    name: "",
-    email: "",
-    phone: "",
-  });
+const LIMIT = 10
 
-  const activeCount = customers.filter((c) => c.active).length;
-  const inactiveCount = customers.length - activeCount;
+const formatDate = date => {
+  if (!date) return '—'
 
-  const filteredCustomers = useMemo(() => {
-    return customers.filter((customer) => {
-      const query = search.toLowerCase();
+  const parsed = new Date(date)
 
-      const matchesSearch = [
-        customer.name,
-        customer.email,
-        customer.phone,
-      ].some((value) => value.toLowerCase().includes(query));
+  if (Number.isNaN(parsed.getTime())) return '—'
 
-      const matchesFilter =
-        filter === "all" ||
-        (filter === "active" && customer.active) ||
-        (filter === "inactive" && !customer.active);
+  return parsed.toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric'
+  })
+}
 
-      return matchesSearch && matchesFilter;
-    });
-  }, [customers, search, filter]);
+const getStatus = customer => {
+  if (customer.isBlocked || customer.accountStatus === 'blocked')
+    return 'blocked'
+  if (customer.accountStatus === 'suspended') return 'suspended'
+  if (customer.accountStatus === 'pending') return 'pending'
+  if (customer.isActive && customer.accountStatus === 'active') return 'active'
+  return 'inactive'
+}
 
-  const toggleStatus = (id) => {
-    setCustomers((prev) =>
-      prev.map((customer) =>
-        customer.id === id
-          ? { ...customer, active: !customer.active }
-          : customer
-      )
-    );
-  };
+const getInitials = (name = '') =>
+  name
+    .split(' ')
+    .filter(Boolean)
+    .map(part => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase() || 'CU'
 
-  const closeModal = () => {
-    setSelectedCustomer(null);
-    setModalType("");
-  };
+const AdminCustomers = () => {
+  const dispatch = useDispatch()
+  const navigate = useNavigate()
 
-  const openEdit = (customer) => {
-    setSelectedCustomer(customer);
-    setEditForm({
-      name: customer.name,
-      email: customer.email,
-      phone: customer.phone,
-    });
-    setModalType("edit");
-    setOpenMenu(null);
-  };
+  const {
+    customers = [],
+    statistics = {},
+    pagination = {},
+    loading,
+    error
+  } = useSelector(state => state.adminCustomer)
 
-  const saveEdit = (e) => {
-    e.preventDefault();
+  const [search, setSearch] = useState('')
+  const [debouncedSearch, setDebouncedSearch] = useState('')
+  const [filter, setFilter] = useState('all')
+  const [page, setPage] = useState(1)
 
-    setCustomers((prev) =>
-      prev.map((customer) =>
-        customer.id === selectedCustomer.id
-          ? { ...customer, ...editForm }
-          : customer
-      )
-    );
+  // Sirf search debounce hota hai, filter/page turant apply hote hain
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim())
+      setPage(1)
+    }, 350)
 
-    closeModal();
-  };
+    return () => clearTimeout(timer)
+  }, [search])
 
-  const deleteCustomer = () => {
-    setCustomers((prev) =>
-      prev.filter((customer) => customer.id !== selectedCustomer.id)
-    );
-    closeModal();
-  };
+  const loadCustomers = () =>
+    dispatch(
+      fetchAdminCustomers({
+        search: debouncedSearch,
+        status: filter,
+        page,
+        limit: LIMIT
+      })
+    )
+
+  useEffect(() => {
+    loadCustomers()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dispatch, debouncedSearch, filter, page])
+
+  const hasFilters = Boolean(search) || filter !== 'all'
+
+  const clearFilters = () => {
+    setSearch('')
+    setDebouncedSearch('')
+    setFilter('all')
+    setPage(1)
+  }
+
+  const changeFilter = value => {
+    setFilter(value)
+    setPage(1)
+  }
+
+  const totalCustomers =
+    statistics.totalCustomers ?? pagination.totalCustomers ?? 0
+
+  // Counts sirf wahi tabs mein dikhte hain jinka data API deti hai
+  const tabs = [
+    { value: 'all', label: 'All', count: totalCustomers },
+    { value: 'active', label: 'Active', count: statistics.activeCustomers },
+    {
+      value: 'inactive',
+      label: 'Inactive',
+      count: statistics.inactiveCustomers
+    },
+    { value: 'pending', label: 'Pending' },
+    { value: 'suspended', label: 'Suspended' },
+    { value: 'blocked', label: 'Blocked' }
+  ]
+
+  const totalPages = Math.max(1, pagination.totalPages || 1)
+  const currentPage = pagination.currentPage || page
+  const resultCount = pagination.totalCustomers ?? customers.length
+
+  const openCustomer = id => navigate(`/admin/customers/${id}`)
+  const editCustomer = id => navigate(`/admin/customers/${id}/edit`)
 
   return (
-    <div className="min-h-screen bg-[#FAF7F0] px-4 py-1 sm:px-6 lg:px-1">
-      <div className="mx-auto max-w-[1600px]">
-
-        {/* Page Heading */}
-        <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div className='min-h-screen bg-[#FAF7F0] px-3 py-4 sm:px-5 lg:px-1'>
+      <div className='mx-auto max-w-[1600px] space-y-5'>
+        {/* Header + search */}
+        <header className='flex flex-col gap-4 md:flex-row md:items-end md:justify-between'>
           <div>
-            <div className="mb-2 flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-[#F4C542]" />
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#B91C1C]">
-                UTKALYN KITCHEN
-              </p>
-            </div>
-
-            <h1 className="text-3xl font-extrabold tracking-tight text-[#242424]">
+            <h1 className='text-2xl font-bold text-[#242424] sm:text-3xl'>
               Customers
             </h1>
-
-            <p className="mt-1.5 text-sm text-[#77716A]">
-              Here's your customer list.
+            <p className='mt-1 text-sm text-[#827A70]'>
+              Search customers and open their details.
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 rounded-xl border border-[#E6DCCB] bg-white px-4 py-3 shadow-sm">
-              <Users size={18} className="text-[#B91C1C]" />
-              <span className="text-sm font-bold text-[#242424]">
-                {customers.length}
-              </span>
-              <span className="text-xs text-[#827A70]">
-                Total customers
-              </span>
-            </div>
-          </div>
-        </div>
+          <div className='flex gap-2'>
+            <div className='flex h-11 flex-1 items-center gap-2.5 rounded-xl border border-[#E8E1D7] bg-white px-3 transition focus-within:border-[#B91C1C] focus-within:ring-2 focus-within:ring-[#B91C1C]/10 md:w-80 md:flex-none'>
+              <Search size={17} className='shrink-0 text-[#9A9186]' />
 
-        {/* Statistics */}
-        <div className="mb-7 grid grid-cols-3 gap-2 sm:gap-4">
-          <SummaryCard
-            title="Total Customers"
-            value={customers.length}
-            subtitle="All registered customers"
-            icon={<Users size={23} />}
-            theme="red"
-          />
+              <input
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                placeholder='Search by name, email or phone'
+                aria-label='Search customers'
+                className='w-full bg-transparent text-sm text-[#242424] outline-none placeholder:text-[#AAA198]'
+              />
 
-          <SummaryCard
-            title="Active Customers"
-            value={activeCount}
-            subtitle="Currently active accounts"
-            icon={<UserCheck size={23} />}
-            theme="yellow"
-          />
-
-          <SummaryCard
-            title="Inactive Customers"
-            value={inactiveCount}
-            subtitle="Currently inactive accounts"
-            icon={<UserX size={23} />}
-            theme="dark"
-          />
-        </div>
-
-        {/* Customer Directory */}
-        <section className="overflow-visible rounded-2xl border border-[#E7DFD2] bg-white shadow-[0_8px_30px_rgba(36,36,36,0.06)]">
-
-          {/* Directory Heading */}
-          <div className="flex flex-col gap-3 border-b border-[#EEE9E1] px-5 py-5 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg font-bold text-[#242424]">
-                  Customer Directory
-                </h2>
-                <span className="rounded-md bg-[#FFF2D0] px-2 py-1 text-[10px] font-bold text-[#866000]">
-                  {customers.length} RECORDS
-                </span>
-              </div>
-
-              <p className="mt-1 text-xs text-[#92887D]">
-                View and manage all your customers in one place.
-              </p>
-            </div>
-
-            <div className="flex flex-col gap-3 sm:flex-row">
-
-              {/* Filter */}
-              <div className="relative">
+              {search && (
                 <button
-                  type="button"
-                  onClick={() =>
-                    setFilter(
-                      filter === "all"
-                        ? "active"
-                        : filter === "active"
-                        ? "inactive"
-                        : "all"
-                    )
-                  }
-                  className="flex h-10 items-center justify-center gap-2 rounded-lg border border-[#E8E1D7] px-4 text-sm font-semibold text-[#514A42] transition hover:border-[#B91C1C] hover:text-[#B91C1C]"
+                  type='button'
+                  onClick={() => setSearch('')}
+                  aria-label='Clear search'
+                  className='cursor-pointer rounded-md p-1 text-[#91877C] hover:bg-[#F5F0E8]'
                 >
-                  <SlidersHorizontal size={15} />
-                  Filters
-                  <ChevronDown size={14} />
+                  <X size={15} />
                 </button>
-              </div>
-
-              {/* Search */}
-              <div className="flex h-10 items-center gap-2 rounded-lg border border-[#E8E1D7] px-3 transition focus-within:border-[#B91C1C] focus-within:ring-2 focus-within:ring-[#B91C1C]/10 sm:w-64">
-                <Search size={16} className="text-[#91877C]" />
-
-                <input
-                  type="text"
-                  placeholder="Search customers..."
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="w-full bg-transparent text-sm text-[#242424] outline-none placeholder:text-[#AAA198]"
-                />
-
-                {search && (
-                  <button
-                    type="button"
-                    onClick={() => setSearch("")}
-                    className="text-[#91877C] hover:text-[#B91C1C]"
-                  >
-                    <X size={15} />
-                  </button>
-                )}
-              </div>
-
-              {/* Status Filter */}
-              <select
-                value={filter}
-                onChange={(e) => setFilter(e.target.value)}
-                className="h-10 rounded-lg border border-[#E8E1D7] bg-white px-3 text-sm font-medium text-[#514A42] outline-none focus:border-[#B91C1C]"
-              >
-                <option value="all">All Status</option>
-                <option value="active">Active</option>
-                <option value="inactive">Inactive</option>
-              </select>
+              )}
             </div>
+
+            <button
+              type='button'
+              onClick={loadCustomers}
+              disabled={loading}
+              title='Refresh'
+              aria-label='Refresh customers'
+              className='flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-[#E8E1D7] bg-white text-[#514A42] transition hover:bg-[#FFF5DC] disabled:cursor-not-allowed disabled:opacity-50'
+            >
+              <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
+            </button>
           </div>
+        </header>
 
-          {/* Table */}
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[850px] text-left">
-              <thead>
-                <tr className="border-b border-[#EEE9E1] bg-[#FCFAF6]">
-                  <th className="px-5 py-4 text-xs font-bold text-[#625B53]">
-                    Customer Name
-                  </th>
-
-                  <th className="px-5 py-4 text-xs font-bold text-[#625B53]">
-                    Phone Number
-                  </th>
-
-                  <th className="px-5 py-4 text-xs font-bold text-[#625B53]">
-                    Email Address
-                  </th>
-
-                  <th className="px-5 py-4 text-xs font-bold text-[#625B53]">
-                    Status
-                  </th>
-
-                  <th className="px-5 py-4 text-right text-xs font-bold text-[#625B53]">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-
-              <tbody className="divide-y divide-[#F0ECE5]">
-                {filteredCustomers.map((customer) => (
-                  <tr
-                    key={customer.id}
-                    className="group transition-colors hover:bg-[#FFFCF6]"
-                  >
-                    {/* Customer Name */}
-                    <td className="px-5 py-[17px]">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#242424] text-sm font-bold text-[#F4C542] shadow-sm">
-                          {customer.name
-                            .split(" ")
-                            .map((word) => word[0])
-                            .join("")
-                            .slice(0, 2)
-                            .toUpperCase()}
-                        </div>
-
-                        <div>
-                          <p className="text-sm font-bold text-[#242424]">
-                            {customer.name}
-                          </p>
-                          <p className="mt-0.5 text-[11px] text-[#9A9186]">
-                            Customer #{String(customer.id).padStart(3, "0")}
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-
-                    {/* Phone */}
-                    <td className="px-5 py-[17px] text-sm text-[#625B53]">
-                      {customer.phone}
-                    </td>
-
-                    {/* Email */}
-                    <td className="px-5 py-[17px] text-sm text-[#625B53]">
-                      {customer.email}
-                    </td>
-
-                    {/* Active / Inactive Toggle */}
-                    <td className="px-5 py-[17px]">
-                      <div className="flex items-center gap-2.5">
-                        <button
-                          type="button"
-                          role="switch"
-                          aria-checked={customer.active}
-                          aria-label={`Set ${customer.name} ${
-                            customer.active ? "inactive" : "active"
-                          }`}
-                          onClick={() => toggleStatus(customer.id)}
-                          className={`relative h-[22px] w-[40px] shrink-0 rounded-full transition-colors duration-200 ${
-                            customer.active
-                              ? "bg-[#B91C1C]"
-                              : "bg-[#C7C3BC]"
-                          }`}
-                        >
-                          <span
-                            className={`absolute left-[3px] top-[3px] h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-200 ${
-                              customer.active ? "translate-x-[18px]" : ""
-                            }`}
-                          />
-                        </button>
-
-                        <span
-                          className={`rounded-md px-2 py-1 text-[11px] font-semibold ${
-                            customer.active
-                              ? "bg-[#EAF6ED] text-[#267847]"
-                              : "bg-[#F8EAE7] text-[#A33B2D]"
-                          }`}
-                        >
-                          {customer.active ? "Active" : "Inactive"}
-                        </span>
-                      </div>
-                    </td>
-
-                    {/* Three Dot Menu */}
-                    <td className="relative px-5 py-[17px] text-right ">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setOpenMenu(
-                            openMenu === customer.id ? null : customer.id
-                          )
-                        }
-                        className={`rounded-lg p-2 transition cursor-pointer ${
-                          openMenu === customer.id
-                            ? "bg-[#F9EDEA] text-[#B91C1C]"
-                            : "text-[#81796F] hover:bg-[#FFF2D0] hover:text-[#B91C1C]"
-                        }`}
-                        aria-label={`Actions for ${customer.name}`}
-                      >
-                        <MoreHorizontal size={21} />
-                      </button>
-
-                      {openMenu === customer.id && (
-                        <div className="absolute right-12 bottom-0 z-30 w-44 rounded-xl border border-[#E8E1D7] bg-white  p-1.5 text-left shadow-[0_12px_35px_rgba(36,36,36,0.16)] ">
-                          <ActionItem
-                            icon={<Eye size={15} />}
-                            label="View Details"
-                            onClick={() => {
-                              setSelectedCustomer(customer);
-                              setModalType("view");
-                              setOpenMenu(null);
-                            }}
-                          />
-
-                          <ActionItem
-                            icon={<Pencil size={15} />}
-                            label="Edit Customer"
-                            onClick={() => openEdit(customer)}
-                          />
-
-                          <div className="my-1 border-t border-[#EEE9E1] " />
-
-                          <ActionItem
-                            icon={<Trash2 size={15} />}
-                            label="Delete Customer"
-                            danger
-                            onClick={() => {
-                              setSelectedCustomer(customer);
-                              setModalType("delete");
-                              setOpenMenu(null);
-                            }}
-                          />
-                        </div>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-
-                {filteredCustomers.length === 0 && (
-                  <tr>
-                    <td colSpan={5} className="px-5 py-16 text-center">
-                      <Users
-                        size={30}
-                        className="mx-auto text-[#B91C1C]"
-                      />
-                      <p className="mt-3 text-sm font-bold text-[#242424]">
-                        No customers found
-                      </p>
-                      <p className="mt-1 text-xs text-[#92887D]">
-                        Try searching with another name, phone or email.
-                      </p>
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Table Footer */}
-          <div className="flex flex-col gap-2 border-t border-[#EEE9E1] bg-[#FCFAF6] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs text-[#827A70]">
-              Showing{" "}
-              <strong className="text-[#242424]">
-                {filteredCustomers.length}
-              </strong>{" "}
-              of{" "}
-              <strong className="text-[#242424]">
-                {customers.length}
-              </strong>{" "}
-              customers
-            </p>
-
-            <p className="text-[10px] font-bold tracking-[0.15em] text-[#B91C1C]">
-              UTKALYN KITCHEN
-            </p>
-          </div>
-        </section>
-      </div>
-
-      {/* Modal */}
-      {modalType && selectedCustomer && (
+        {/* Status tabs - counts yahin dikhte hain, alag stat cards nahi */}
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#171411]/60 p-4 backdrop-blur-[3px]"
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) closeModal();
-          }}
+          role='tablist'
+          aria-label='Filter by status'
+          className='-mx-1 flex gap-1 overflow-x-auto border-b border-[#E8DFD1] px-1'
         >
-          <div className="w-full max-w-md overflow-hidden rounded-2xl border border-[#E8E1D7] bg-white shadow-2xl">
+          {tabs.map(item => {
+            const active = filter === item.value
 
-            <div className="flex items-center justify-between bg-[#242424] px-6 py-5">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#F4C542]">
-                  UTKALYN KITCHEN
-                </p>
-
-                <h3 className="mt-1 text-lg font-bold text-white">
-                  {modalType === "view"
-                    ? "Customer Details"
-                    : modalType === "edit"
-                    ? "Edit Customer"
-                    : "Delete Customer"}
-                </h3>
-              </div>
-
+            return (
               <button
-                type="button"
-                onClick={closeModal}
-                className="rounded-lg p-2 text-white/70 transition hover:bg-white/10 hover:text-white"
+                key={item.value}
+                type='button'
+                role='tab'
+                aria-selected={active}
+                onClick={() => changeFilter(item.value)}
+                className={`-mb-px flex shrink-0 cursor-pointer items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition focus-visible:outline-none ${
+                  active
+                    ? 'border-[#B91C1C] text-[#B91C1C]'
+                    : 'border-transparent text-[#827A70] hover:text-[#242424]'
+                }`}
               >
-                <X size={19} />
+                {item.label}
+                {item.count !== undefined && item.count !== null && (
+                  <span className='text-xs font-medium text-[#A0978C]'>
+                    {Number(item.count).toLocaleString('en-IN')}
+                  </span>
+                )}
+              </button>
+            )
+          })}
+        </div>
+
+        {/* Table */}
+        <section className='overflow-hidden rounded-2xl border border-[#E8DFD1] bg-white'>
+          {/* Error */}
+          {!loading && error && (
+            <div className='px-5 py-16 text-center'>
+              <AlertCircle size={34} className='mx-auto text-red-500' />
+              <p className='mt-3 text-sm font-bold text-[#242424]'>
+                Could not load customers
+              </p>
+              <p className='mt-1 text-xs text-[#92887D]'>{error}</p>
+              <button
+                type='button'
+                onClick={loadCustomers}
+                className='mt-4 cursor-pointer rounded-lg bg-[#B91C1C] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#991B1B]'
+              >
+                Try again
               </button>
             </div>
+          )}
 
-            <div className="p-6">
-              {modalType === "view" && (
-                <div className="space-y-5">
-                  <div className="flex items-center gap-3 rounded-xl bg-[#FAF7F0] p-4">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#242424] text-base font-bold text-[#F4C542]">
-                      {customerInitials(selectedCustomer.name)}
-                    </div>
+          {!error && (
+            <>
+              {/* Desktop table */}
+              <div className='hidden overflow-x-auto md:block'>
+                <table className='w-full min-w-[820px] border-collapse text-left'>
+                  <thead>
+                    <tr className='border-b border-[#EDE6DA] text-xs font-semibold text-[#8B8175]'>
+                      <th className='px-6 py-3.5 font-semibold'>Customer</th>
+                      <th className='px-4 py-3.5 font-semibold'>Phone</th>
+                      <th className='px-4 py-3.5 font-semibold'>Email</th>
+                      <th className='px-4 py-3.5 font-semibold'>Joined</th>
+                      <th className='px-4 py-3.5 font-semibold'>Status</th>
+                      <th className='px-6 py-3.5 text-right font-semibold'>
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
 
-                    <div>
-                      <p className="font-bold text-[#242424]">
-                        {selectedCustomer.name}
-                      </p>
-                      <p className="mt-0.5 text-xs text-[#92887D]">
-                        Customer #{selectedCustomer.id}
-                      </p>
-                    </div>
-                  </div>
+                  <tbody>
+                    {loading
+                      ? Array.from({ length: 6 }).map((_, i) => (
+                          <SkeletonRow key={i} />
+                        ))
+                      : customers.map(customer => (
+                          <tr
+                            key={customer._id}
+                            onClick={() => openCustomer(customer._id)}
+                            className='cursor-pointer border-b border-[#F4EFE7] transition last:border-0 hover:bg-[#FFFCF6]'
+                          >
+                            <td className='px-6 py-3.5'>
+                              <div className='flex items-center gap-3'>
+                                <Avatar customer={customer} />
+                                <p className='max-w-[200px] truncate text-sm font-semibold text-[#242424]'>
+                                  {customer.fullName || 'Unnamed customer'}
+                                </p>
+                              </div>
+                            </td>
 
-                  <DetailRow
-                    icon={<Phone size={17} />}
-                    label="Phone Number"
-                    value={selectedCustomer.phone}
-                  />
+                            <td className='whitespace-nowrap px-4 py-3.5 text-sm text-[#514A42]'>
+                              {customer.phone || '—'}
+                            </td>
 
-                  <DetailRow
-                    icon={<Mail size={17} />}
-                    label="Email Address"
-                    value={selectedCustomer.email}
-                  />
+                            <td className='max-w-[240px] truncate px-4 py-3.5 text-sm text-[#625B53]'>
+                              {customer.email || '—'}
+                            </td>
 
-                  <div className="flex items-center justify-between border-t border-[#EEE9E1] pt-4">
-                    <span className="text-sm text-[#77716A]">
-                      Account Status
-                    </span>
+                            <td className='whitespace-nowrap px-4 py-3.5 text-sm text-[#827A70]'>
+                              {formatDate(customer.createdAt)}
+                            </td>
 
-                    <span
-                      className={`rounded-md px-3 py-1 text-xs font-bold ${
-                        selectedCustomer.active
-                          ? "bg-[#EAF6ED] text-[#267847]"
-                          : "bg-[#F8EAE7] text-[#A33B2D]"
-                      }`}
-                    >
-                      {selectedCustomer.active ? "Active" : "Inactive"}
-                    </span>
-                  </div>
+                            <td className='px-4 py-3.5'>
+                              <StatusBadge customer={customer} />
+                            </td>
 
-                  <button
-                    type="button"
-                    onClick={closeModal}
-                    className="w-full rounded-lg bg-[#B91C1C] py-3 text-sm font-bold text-white transition hover:bg-[#991B1B]"
-                  >
-                    Close
-                  </button>
-                </div>
+                            <td className='px-6 py-3.5'>
+                              <div className='flex items-center justify-end gap-1'>
+                                <IconAction
+                                  icon={Eye}
+                                  label={`View ${
+                                    customer.fullName || 'customer'
+                                  }`}
+                                  onClick={() => openCustomer(customer._id)}
+                                />
+                                <IconAction
+                                  icon={Pencil}
+                                  label={`Edit ${
+                                    customer.fullName || 'customer'
+                                  }`}
+                                  onClick={() => editCustomer(customer._id)}
+                                />
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile list - table chhoti screen pe fit nahi hoti */}
+              <div className='divide-y divide-[#F4EFE7] md:hidden'>
+                {loading
+                  ? Array.from({ length: 5 }).map((_, i) => (
+                      <div key={i} className='animate-pulse space-y-2 p-4'>
+                        <div className='h-3 w-1/2 rounded bg-[#F0EBE3]' />
+                        <div className='h-3 w-2/3 rounded bg-[#F5F0E8]' />
+                      </div>
+                    ))
+                  : customers.map(customer => (
+                      <div
+                        key={customer._id}
+                        onClick={() => openCustomer(customer._id)}
+                        className='flex cursor-pointer items-center gap-3 p-4 transition hover:bg-[#FFFCF6]'
+                      >
+                        <Avatar customer={customer} />
+
+                        <div className='min-w-0 flex-1'>
+                          <div className='flex items-center justify-between gap-2'>
+                            <p className='truncate text-sm font-semibold text-[#242424]'>
+                              {customer.fullName || 'Unnamed customer'}
+                            </p>
+                            <StatusBadge customer={customer} />
+                          </div>
+
+                          <p className='mt-0.5 text-xs text-[#625B53]'>
+                            {customer.phone || '—'}
+                          </p>
+                          <p className='truncate text-xs text-[#827A70]'>
+                            {customer.email || '—'}
+                          </p>
+                        </div>
+
+                        <IconAction
+                          icon={Pencil}
+                          label={`Edit ${customer.fullName || 'customer'}`}
+                          onClick={() => editCustomer(customer._id)}
+                        />
+                      </div>
+                    ))}
+              </div>
+
+              {/* Empty */}
+              {!loading && customers.length === 0 && (
+                <EmptyState hasFilters={hasFilters} onClear={clearFilters} />
               )}
 
-              {modalType === "edit" && (
-                <form onSubmit={saveEdit} className="space-y-4">
-                  <FormField
-                    label="Customer Name"
-                    value={editForm.name}
-                    onChange={(value) =>
-                      setEditForm({ ...editForm, name: value })
-                    }
-                  />
-
-                  <FormField
-                    label="Email Address"
-                    type="email"
-                    value={editForm.email}
-                    onChange={(value) =>
-                      setEditForm({ ...editForm, email: value })
-                    }
-                  />
-
-                  <FormField
-                    label="Phone Number"
-                    value={editForm.phone}
-                    onChange={(value) =>
-                      setEditForm({ ...editForm, phone: value })
-                    }
-                  />
-
-                  <div className="flex justify-end gap-3 border-t border-[#EEE9E1] pt-4">
-                    <button
-                      type="button"
-                      onClick={closeModal}
-                      className="rounded-lg border border-[#E8E1D7] px-5 py-2.5 text-sm font-semibold text-[#625B53] hover:bg-[#FAF7F0]"
-                    >
-                      Cancel
-                    </button>
-
-                    <button
-                      type="submit"
-                      className="rounded-lg bg-[#B91C1C] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#991B1B]"
-                    >
-                      Save Changes
-                    </button>
-                  </div>
-                </form>
-              )}
-
-              {modalType === "delete" && (
-                <div>
-                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#F9EDEA] text-[#B91C1C]">
-                    <Trash2 size={22} />
-                  </div>
-
-                  <p className="text-sm leading-6 text-[#6D655C]">
-                    Are you sure you want to delete{" "}
-                    <strong className="text-[#242424]">
-                      {selectedCustomer.name}
-                    </strong>
-                    ? This action cannot be undone.
+              {/* Pagination */}
+              {!loading && customers.length > 0 && (
+                <div className='flex flex-col gap-3 border-t border-[#EDE6DA] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6'>
+                  <p className='text-xs text-[#827A70]'>
+                    Showing {customers.length} of {resultCount} customers
                   </p>
 
-                  <div className="mt-6 flex justify-end gap-3 border-t border-[#EEE9E1] pt-4">
+                  <div className='flex items-center justify-between gap-3 sm:justify-end'>
                     <button
-                      type="button"
-                      onClick={closeModal}
-                      className="rounded-lg border border-[#E8E1D7] px-5 py-2.5 text-sm font-semibold text-[#625B53] hover:bg-[#FAF7F0]"
+                      type='button'
+                      disabled={currentPage <= 1}
+                      onClick={() => setPage(p => Math.max(1, p - 1))}
+                      className='flex cursor-pointer items-center gap-1 rounded-lg border border-[#E8E1D7] bg-white px-3 py-2 text-xs font-semibold text-[#514A42] transition hover:bg-[#FFF2D0] disabled:cursor-not-allowed disabled:opacity-40'
                     >
-                      Cancel
+                      <ChevronLeft size={15} />
+                      Previous
                     </button>
 
+                    <span className='text-xs font-semibold text-[#242424]'>
+                      Page {currentPage} of {totalPages}
+                    </span>
+
                     <button
-                      type="button"
-                      onClick={deleteCustomer}
-                      className="rounded-lg bg-[#B91C1C] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#991B1B]"
+                      type='button'
+                      disabled={currentPage >= totalPages}
+                      onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+                      className='flex cursor-pointer items-center gap-1 rounded-lg border border-[#E8E1D7] bg-white px-3 py-2 text-xs font-semibold text-[#514A42] transition hover:bg-[#FFF2D0] disabled:cursor-not-allowed disabled:opacity-40'
                     >
-                      Delete Customer
+                      Next
+                      <ChevronRight size={15} />
                     </button>
                   </div>
                 </div>
               )}
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-};
-
-/* Summary Cards */
-const SummaryCard = ({ title, value, subtitle, icon, theme }) => {
-  const themes = {
-    red: {
-      background: "bg-[#B91C1C]",
-      text: "text-white",
-      subtext: "text-red-100",
-      icon: "bg-white/15 text-white",
-      decoration: "bg-white/10",
-    },
-    yellow: {
-      background: "bg-[#F4C542]",
-      text: "text-[#242424]",
-      subtext: "text-[#5D4810]",
-      icon: "bg-black/10 text-[#242424]",
-      decoration: "bg-white/20",
-    },
-    dark: {
-      background: "bg-[#292929]",
-      text: "text-white",
-      subtext: "text-[#D0CBC3]",
-      icon: "bg-[#F4C542] text-[#242424]",
-      decoration: "bg-white/5",
-    },
-  };
-
-  const style = themes[theme];
-
-  return (
-    <div
-      className={`relative overflow-hidden rounded-xl sm:rounded-2xl ${style.background} p-2.5 sm:p-5 shadow-[0_6px_18px_rgba(36,36,36,0.09)]`}
-    >
-      <div
-        className={`absolute -right-7 -top-8 h-20 w-20 rounded-full sm:h-28 sm:w-28 ${style.decoration}`}
-      />
-
-      <div
-        className={`absolute -bottom-12 right-16 h-16 w-16 rounded-full sm:h-24 sm:w-24 ${style.decoration}`}
-      />
-
-      <div className="relative z-10 flex items-start justify-between gap-1">
-        <div className="min-w-0">
-          <p
-            className={`text-[9px] font-semibold leading-tight sm:text-sm ${style.subtext}`}
-          >
-            {title}
-          </p>
-
-          <p
-            className={`mt-2 text-lg font-extrabold tracking-tight sm:mt-3 sm:text-3xl ${style.text}`}
-          >
-            {value.toString().padStart(2, "0")}
-          </p>
-
-          <p className={`mt-1 hidden text-xs sm:block ${style.subtext}`}>
-            {subtitle}
-          </p>
-        </div>
-
-        <div
-          className={`shrink-0 rounded-lg p-1.5 sm:rounded-xl sm:p-3 [&_svg]:h-4 [&_svg]:w-4 sm:[&_svg]:h-[23px] sm:[&_svg]:w-[23px] ${style.icon}`}
-        >
-          {icon}
-        </div>
+            </>
+          )}
+        </section>
       </div>
     </div>
-  );
-};
+  )
+}
 
-/* Three Dot Menu Items */
-const ActionItem = ({ icon, label, onClick, danger = false }) => (
+const Avatar = ({ customer }) => (
+  <div className='flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#F5F0E8] text-xs font-bold text-[#B91C1C]'>
+    {customer.profileImage?.url ? (
+      <img
+        src={customer.profileImage.url}
+        alt={customer.fullName || 'Customer'}
+        className='h-full w-full object-cover'
+      />
+    ) : (
+      getInitials(customer.fullName)
+    )}
+  </div>
+)
+
+const IconAction = ({ icon: Icon, label, onClick }) => (
   <button
-    type="button"
-    onClick={onClick}
-    className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
-      danger
-        ? "text-[#B91C1C] hover:bg-[#F9EDEA]"
-        : "text-[#514A42] hover:bg-[#FFF5DC] hover:text-[#B91C1C]"
-    }`}
+    type='button'
+    title={label}
+    aria-label={label}
+    onClick={e => {
+      e.stopPropagation() // row click trigger na ho
+      onClick()
+    }}
+    className='cursor-pointer rounded-lg p-2 text-[#81796F] transition hover:bg-[#FFF2D0] hover:text-[#B91C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C]'
   >
-    {icon}
-    {label}
+    <Icon size={17} />
   </button>
-);
+)
 
-/* Customer Initials */
-const customerInitials = (name) =>
-  name
-    .split(" ")
-    .map((word) => word[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
+const StatusBadge = ({ customer }) => {
+  const status = getStatus(customer)
 
-/* Customer Details Row */
-const DetailRow = ({ icon, label, value }) => (
-  <div className="flex items-center gap-3">
-    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#FFF2D0] text-[#B91C1C]">
-      {icon}
+  const styles = {
+    active: 'bg-[#EAF6ED] text-[#267847]',
+    inactive: 'bg-[#F2F0EC] text-[#77716A]',
+    blocked: 'bg-[#FCE8E8] text-[#B91C1C]',
+    pending: 'bg-[#FFF4D6] text-[#916B00]',
+    suspended: 'bg-[#FFF0E5] text-[#B45309]'
+  }
+
+  const labels = {
+    active: 'Active',
+    inactive: 'Inactive',
+    blocked: 'Blocked',
+    pending: 'Pending',
+    suspended: 'Suspended'
+  }
+
+  return (
+    <span
+      className={`inline-flex shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${styles[status]}`}
+    >
+      {labels[status]}
+    </span>
+  )
+}
+
+const SkeletonRow = () => (
+  <tr className='animate-pulse border-b border-[#F4EFE7] last:border-0'>
+    <td className='px-6 py-3.5'>
+      <div className='flex items-center gap-3'>
+        <div className='h-10 w-10 rounded-full bg-[#F0EBE3]' />
+        <div className='h-3 w-28 rounded bg-[#F0EBE3]' />
+      </div>
+    </td>
+    {Array.from({ length: 5 }).map((_, i) => (
+      <td key={i} className='px-4 py-3.5'>
+        <div className='h-3 w-20 rounded bg-[#F5F0E8]' />
+      </td>
+    ))}
+  </tr>
+)
+
+const EmptyState = ({ hasFilters, onClear }) => (
+  <div className='px-5 py-16 text-center'>
+    <div className='mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#F5F0E8] text-[#B91C1C]'>
+      <Users size={22} />
     </div>
 
-    <div>
-      <p className="text-[11px] font-medium text-[#91877C]">
-        {label}
-      </p>
+    <p className='mt-3 text-sm font-bold text-[#242424]'>
+      {hasFilters ? 'No customers match your search' : 'No customers yet'}
+    </p>
 
-      <p className="mt-0.5 text-sm font-semibold text-[#242424]">
-        {value}
-      </p>
-    </div>
+    <p className='mt-1 text-xs text-[#92887D]'>
+      {hasFilters
+        ? 'Try a different name, email, phone number or status.'
+        : 'Customers will show up here once they register.'}
+    </p>
+
+    {hasFilters && (
+      <button
+        type='button'
+        onClick={onClear}
+        className='mt-4 cursor-pointer text-xs font-bold text-[#B91C1C] hover:underline'
+      >
+        Clear search and filters
+      </button>
+    )}
   </div>
-);
+)
 
-/* Edit Form Field */
-const FormField = ({ label, value, onChange, type = "text" }) => (
-  <div>
-    <label className="mb-1.5 block text-xs font-bold text-[#514A42]">
-      {label}
-    </label>
-
-    <input
-      type={type}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      required
-      className="w-full rounded-lg border border-[#E8E1D7] bg-[#FFFEFC] px-4 py-3 text-sm text-[#242424] outline-none transition focus:border-[#B91C1C] focus:ring-2 focus:ring-[#B91C1C]/10"
-    />
-  </div>
-);
-
-export default Customers;
+export default AdminCustomers

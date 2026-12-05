@@ -1,15 +1,10 @@
 import { useState } from 'react'
 import {
   LayoutDashboard,
-  Utensils,
   CalendarDays,
-  ShoppingBag,
   Users,
   Package,
-  CalendarX,
-  CreditCard,
-  Bell,
-  ChartNoAxesCombined,
+  Utensils,
   LogOut
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
@@ -19,15 +14,10 @@ import LogoutModal from './Modal/LogoutModal'
 
 const menuItems = [
   { name: 'Dashboard', path: '/admin/dashboard', icon: LayoutDashboard },
+  { name: "Today's Meals", path: '/admin/today-meals', icon: Utensils },
   { name: 'Daily Menu', path: '/admin/menu', icon: CalendarDays },
   { name: 'Subscriptions Plans', path: '/admin/subscription', icon: Package },
-  { name: 'Customers', path: '/admin/customers', icon: Users },
-  { name: 'Food Management', path: '/admin/foods', icon: Utensils },
-  { name: 'Orders', path: '/admin/orders', icon: ShoppingBag },
-  { name: 'Meal Cancellations', path: '/admin/cancellations', icon: CalendarX },
-  { name: 'Payments', path: '/admin/payments', icon: CreditCard },
-  { name: 'Notifications', path: '/admin/notifications', icon: Bell },
-  { name: 'Reports', path: '/admin/reports', icon: ChartNoAxesCombined }
+  { name: 'Customers', path: '/admin/customers', icon: Users }
 ]
 
 const AdminSidebar = ({
@@ -94,8 +84,6 @@ const AdminSidebar = ({
 
         {/* Navigation */}
         <nav className='custom-scrollbar flex-1 space-y-1 overflow-y-auto px-3 py-3'>
-         
-
           {menuItems.map(({ name, path, icon: Icon }) => (
             <NavLink
               key={path}
@@ -137,7 +125,6 @@ const AdminSidebar = ({
 
         {/* Bottom Section */}
         <div className='shrink-0 border-t border-[#F3EDE6] px-3 py-4'>
-
           {/* Logout Button */}
           <button
             type='button'
