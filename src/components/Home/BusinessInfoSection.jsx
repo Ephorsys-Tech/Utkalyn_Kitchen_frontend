@@ -1,13 +1,7 @@
 
-import { Clock3, MapPin, Phone } from "lucide-react";
+import { MapPin, Phone, ArrowRight } from "lucide-react";
 
 const businessInfo = [
-  {
-    icon: Clock3,
-    title: "Working Hours",
-    detail: "Today 10:00 AM - 7:00 PM",
-    subtitle: "We're here to serve you",
-  },
   {
     icon: MapPin,
     title: "Our Location",
@@ -24,9 +18,9 @@ const businessInfo = [
 
 const BusinessInfoSection = () => {
   return (
-    <section className="relative bg-white px-5 py-0 sm:px-8 lg:px-14 lg:py-5 xl:px-20">
+    <section className="relative bg-white px-4 py-3 sm:px-8 sm:py-4 lg:px-14 lg:py-5 xl:px-20">
 
-      <div className="mx-auto grid max-w-5xl grid-cols-1 gap-1 sm:grid-cols-3">
+      <div className="mx-auto grid max-w-4xl grid-cols-2 gap-3 sm:gap-5 lg:gap-7">
 
         {businessInfo.map((item) => {
           const Icon = item.icon;
@@ -34,23 +28,34 @@ const BusinessInfoSection = () => {
           return (
             <div
               key={item.title}
-              className="group flex flex-col items-center rounded-2xl border border-orange-50 bg-white px-5 py-7 text-center shadow-[0_8px_35px_rgba(0,0,0,0.04)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_12px_35px_rgba(245,158,11,0.12)]"
+              className="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-red-100/80 bg-gradient-to-br from-white via-white to-red-50/60 px-3 py-4 shadow-[0_4px_18px_rgba(80,20,20,0.05)] transition-all duration-300 hover:-translate-y-1 hover:border-red-200 hover:shadow-[0_10px_25px_rgba(185,28,28,0.10)] sm:gap-4 sm:rounded-2xl sm:px-5 sm:py-5"
             >
-              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-600 text-white shadow-lg shadow-orange-200 transition-transform duration-300 group-hover:scale-110">
-                <Icon size={24} strokeWidth={2} />
+              {/* Subtle gold accent */}
+              <div className="absolute left-0 top-0 h-full w-[3px] bg-gradient-to-b from-[#E7C16F] via-red-600 to-[#E7C16F] opacity-80" />
+
+              {/* Icon */}
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-red-600 to-red-800 text-white shadow-md shadow-red-200/60 transition-transform duration-300 group-hover:scale-110 sm:h-12 sm:w-12 sm:rounded-2xl">
+                <Icon size={19} strokeWidth={2} className="sm:h-[22px] sm:w-[22px]" />
               </div>
 
-              <h3 className="text-base font-bold text-[#242424]">
-                {item.title}
-              </h3>
+              {/* Content */}
+              <div className="min-w-0 flex-1">
+                <h3 className="text-xs font-bold text-[#242424] sm:text-sm">
+                  {item.title}
+                </h3>
 
-              <p className="mt-2 text-sm font-semibold text-gray-600">
-                {item.detail}
-              </p>
+                <p className="mt-1 truncate text-[11px] font-semibold text-red-700 sm:text-sm">
+                  {item.detail}
+                </p>
 
-              <p className="mt-1 text-xs text-gray-400">
-                {item.subtitle}
-              </p>
+                <div className="mt-1.5 flex items-center gap-1 text-[9px] font-medium text-gray-400 transition-colors duration-300 group-hover:text-red-600 sm:text-[11px]">
+                  <span>{item.subtitle}</span>
+                  <ArrowRight
+                    size={11}
+                    className="transition-transform duration-300 group-hover:translate-x-1"
+                  />
+                </div>
+              </div>
             </div>
           );
         })}
