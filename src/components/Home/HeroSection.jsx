@@ -4,8 +4,8 @@ import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 
-import foodHero from "../../assets/food-hero.png";
-import backHero from "../../assets/HeroBack.png";
+import foodhero from "../../assets/foodhero.png";
+import HeroBack from "../../assets/HeroBack.png";
 
 // Only descriptions change. Heading remains constant.
 const descriptions = [
@@ -27,17 +27,17 @@ const nextPosition = {
 const initialPlates = [
   {
     id: 1,
-    image: foodHero,
+    image: foodhero,
     position: "center",
   },
   {
     id: 2,
-    image: foodHero,
+    image: foodhero,
     position: "top",
   },
   {
     id: 3,
-    image: foodHero,
+    image: foodhero,
     position: "bottom",
   },
 ];
@@ -78,7 +78,7 @@ const HeroSection = () => {
 
       <div className="absolute inset-0 -z-30 overflow-hidden">
         <img
-          src={backHero}
+          src={HeroBack}
           alt=""
           className="h-full w-full scale-110 object-cover object-center blur-[9px]"
         />

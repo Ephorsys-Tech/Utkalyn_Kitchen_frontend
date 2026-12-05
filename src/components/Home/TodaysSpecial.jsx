@@ -2,7 +2,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
-import foodhero from "../../assets/food-hero.png";
+import foodhero from "../../assets/foodhero.png";
 import { useDispatch, useSelector } from "react-redux";
 import { useEffect, useState } from "react";
 import { fetchPublicMealPlans } from "../../redux/features/mealPlan/mealPlanThunk";
