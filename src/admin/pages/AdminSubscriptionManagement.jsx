@@ -209,7 +209,7 @@ const SubscriptionManagement = () => {
     statusFilter !== 'all'
 
   return (
-    <div className='min-h-screen bg-[#FAF7F0] p-4 sm:p-6 lg:p-7'>
+    <div className='min-h-screen bg-[#FAF7F0] p-4'>
       {/* Header */}
       <div className='mb-5 flex flex-col justify-between gap-3 sm:flex-row sm:items-center'>
         <div>

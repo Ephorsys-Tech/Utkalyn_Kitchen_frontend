@@ -64,7 +64,7 @@ export const verifyCustomerOtp = createAsyncThunk(
 
 export const loginCustomer = createAsyncThunk(
     "customerAuth/loginCustomer",
-    async (loginData, { rejectWithValue }) => {
+    async (loginData, { rejectWithValue, dispatch }) => {
         try {
             const response = await api.post(
                 "/customer/login",
@@ -74,10 +74,19 @@ export const loginCustomer = createAsyncThunk(
                 }
             );
 
+            // Login successful: fetch complete customer profile.
+            await dispatch(fetchCustomerProfile()).unwrap();
+
             return response.data;
+
         } catch (error) {
             return rejectWithValue(
-                getErrorMessage(error, "Customer login failed.")
+                typeof error === "string"
+                    ? error
+                    : getErrorMessage(
+                        error,
+                        "Customer login failed."
+                    )
             );
         }
     }

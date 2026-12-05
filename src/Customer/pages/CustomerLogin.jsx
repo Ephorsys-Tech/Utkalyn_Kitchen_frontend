@@ -1,10 +1,15 @@
-
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
+import { toast } from 'react-hot-toast'
+
 import { Eye, EyeOff, Lock, User, UtensilsCrossed } from 'lucide-react'
 
-import { loginCustomer } from '../../redux/features/customerAuth/customerAuthThunk'
+import {
+  loginCustomer,
+  fetchCustomerProfile
+} from '../../redux/features/customerAuth/customerAuthThunk'
+
 import { clearCustomerError } from '../../redux/features/customerAuth/customerAuthSlice'
 
 // =============================================
@@ -14,11 +19,9 @@ import { clearCustomerError } from '../../redux/features/customerAuth/customerAu
 const inputBase =
   'h-12 w-full rounded-xl border bg-[#FFFEFC] py-3 pl-11 pr-4 text-sm text-[#242424] outline-none transition-all duration-200 placeholder:text-gray-400 focus:ring-4'
 
-const inputOk =
-  'border-[#E8E1D7] focus:border-[#B91C1C] focus:ring-red-600/10'
+const inputOk = 'border-[#E8E1D7] focus:border-[#B91C1C] focus:ring-red-600/10'
 
-const inputErr =
-  'border-red-500 focus:border-red-500 focus:ring-red-100'
+const inputErr = 'border-red-500 focus:border-red-500 focus:ring-red-100'
 
 // =============================================
 // NORMALIZE INDIAN MOBILE NUMBER
@@ -27,17 +30,14 @@ const inputErr =
 const normalizePhone = value => {
   const phone = value.trim()
 
-  // 10 digit: 6371287364
   if (/^[6-9]\d{9}$/.test(phone)) {
     return `+91${phone}`
   }
 
-  // 12 digit: 916371287364
   if (/^91[6-9]\d{9}$/.test(phone)) {
     return `+${phone}`
   }
 
-  // E.164: +916371287364
   if (/^\+91[6-9]\d{9}$/.test(phone)) {
     return phone
   }
@@ -70,16 +70,10 @@ const CustomerLogin = () => {
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
-  // ===========================================
   // REDUX STATE
-  // ===========================================
-
   const { loading, error } = useSelector(state => state.customerAuth)
 
-  // ===========================================
   // LOCAL STATE
-  // ===========================================
-
   const [form, setForm] = useState({
     identifier: '',
     password: '',
@@ -109,7 +103,6 @@ const CustomerLogin = () => {
       [name]: type === 'checkbox' ? checked : value
     }))
 
-    // Clear field validation error
     if (errors[name]) {
       setErrors(prev => ({
         ...prev,
@@ -117,7 +110,6 @@ const CustomerLogin = () => {
       }))
     }
 
-    // Clear previous API error
     if (error) {
       dispatch(clearCustomerError())
     }
@@ -151,46 +143,50 @@ const CustomerLogin = () => {
   const handleSubmit = async ev => {
     ev.preventDefault()
 
-    // Clear previous API error
     dispatch(clearCustomerError())
 
     const validationErrors = validate()
-
     setErrors(validationErrors)
 
     if (Object.keys(validationErrors).length > 0) {
+      toast.error('Please enter valid login details.')
       return
     }
 
     try {
       const identifier = form.identifier.trim()
 
-      // Normalize phone number before API request
       const loginIdentifier =
         isValidIdentifier(identifier) && /^[+0-9]+$/.test(identifier)
           ? normalizePhone(identifier)
           : identifier.toLowerCase()
 
-      // =======================================
-      // REDUX LOGIN API
-      // =======================================
-
-      await dispatch(
+      // Step 1: Customer Login
+      const result = await dispatch(
         loginCustomer({
           identifier: loginIdentifier,
           password: form.password
         })
       ).unwrap()
 
-      // =======================================
-      // LOGIN SUCCESS
-      // =======================================
+      // Step 2: Fetch Complete Customer Profile
+      await dispatch(fetchCustomerProfile()).unwrap()
 
+      // Step 3: Success Toast
+      toast.success(result?.message || 'Customer login successful!')
+
+      // Step 4: Navigate to Dashboard
       navigate('/customer/dashboard', {
         replace: true
       })
     } catch (err) {
       console.error('Customer Login Error:', err)
+
+      toast.error(
+        typeof err === 'string'
+          ? err
+          : err?.message || 'Invalid email or password.'
+      )
     }
   }
 
@@ -232,11 +228,10 @@ const CustomerLogin = () => {
         '
       >
         {/* TOP ACCENT */}
+
         <div className='h-1 w-full bg-gradient-to-r from-[#B91C1C] via-[#F4C542] to-[#B91C1C]' />
 
-        {/* =====================================
-            HEADER
-        ===================================== */}
+        {/* HEADER */}
 
         <div className='border-b border-[#F0EBE3] bg-white px-6 py-6 sm:px-9 sm:py-7'>
           <div className='flex items-center gap-3'>
@@ -256,9 +251,7 @@ const CustomerLogin = () => {
           </div>
         </div>
 
-        {/* =====================================
-            LOGIN FORM
-        ===================================== */}
+        {/* LOGIN FORM */}
 
         <form
           onSubmit={handleSubmit}
@@ -277,9 +270,7 @@ const CustomerLogin = () => {
             </p>
           </div>
 
-          {/* ===================================
-              EMAIL / MOBILE
-          =================================== */}
+          {/* EMAIL / MOBILE */}
 
           <div>
             <label
@@ -315,9 +306,7 @@ const CustomerLogin = () => {
             )}
           </div>
 
-          {/* ===================================
-              PASSWORD
-          =================================== */}
+          {/* PASSWORD */}
 
           <div>
             <div className='mb-2 flex items-center justify-between gap-2'>
@@ -371,9 +360,7 @@ const CustomerLogin = () => {
             )}
           </div>
 
-          {/* ===================================
-              API ERROR
-          =================================== */}
+          {/* API ERROR */}
 
           {error && (
             <div className='rounded-xl border border-red-200 bg-red-50 px-4 py-3'>
@@ -383,9 +370,7 @@ const CustomerLogin = () => {
             </div>
           )}
 
-          {/* ===================================
-              REMEMBER ME
-          =================================== */}
+          {/* REMEMBER ME */}
 
           <label className='flex cursor-pointer items-center gap-2.5 text-xs font-medium text-[#625B53] sm:text-sm'>
             <input
@@ -398,9 +383,7 @@ const CustomerLogin = () => {
             Keep me logged in
           </label>
 
-          {/* ===================================
-              LOGIN BUTTON
-          =================================== */}
+          {/* LOGIN BUTTON */}
 
           <button
             type='submit'
@@ -430,9 +413,7 @@ const CustomerLogin = () => {
             {loading ? 'Logging in...' : 'Login'}
           </button>
 
-          {/* ===================================
-              REGISTER OPTION
-          =================================== */}
+          {/* REGISTER OPTION */}
 
           <div className='flex items-center gap-3 text-xs text-[#A49B90]'>
             <span className='h-px flex-1 bg-[#EAE4DA]' />
@@ -464,9 +445,7 @@ const CustomerLogin = () => {
             Create New Account
           </Link>
 
-          {/* ===================================
-              TERMS & PRIVACY
-          =================================== */}
+          {/* TERMS & PRIVACY */}
 
           <p className='text-center text-[11px] leading-5 text-[#898176] sm:text-xs'>
             By logging in, you agree to our{' '}

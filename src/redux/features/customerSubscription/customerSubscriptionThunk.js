@@ -130,3 +130,31 @@ export const fetchCustomerSubscriptions = createAsyncThunk(
         }
     }
 );
+
+
+
+// ======================================
+// 6. DELETE CUSTOMER SUBSCRIPTION
+// DELETE /customer/subscriptions/:subscriptionId
+// ======================================
+
+export const deleteCustomerSubscription = createAsyncThunk(
+    "customerSubscription/deleteCustomerSubscription",
+    async (subscriptionId, { rejectWithValue }) => {
+        try {
+            const response = await api.delete(
+                `/customer/subscriptions/${subscriptionId}`,
+                { withCredentials: true }
+            );
+
+            return response.data;
+        } catch (error) {
+            return rejectWithValue(
+                getErrorMessage(
+                    error,
+                    "Unable to delete subscription."
+                )
+            );
+        }
+    }
+);

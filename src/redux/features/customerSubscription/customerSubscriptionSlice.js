@@ -7,6 +7,7 @@ import {
     verifyCustomerPayment,
     fetchCustomerPaymentHistory,
     fetchCustomerSubscriptions,
+    deleteCustomerSubscription,
 } from "./customerSubscriptionThunk";
 
 // ======================================
@@ -42,7 +43,13 @@ const initialState = {
     paymentOrderError: null,
     paymentVerificationError: null,
 
+    // General success message
     successMessage: null,
+
+    // Delete subscription
+    deleteSubscriptionLoading: false,
+    deleteSubscriptionError: null,
+    deleteSubscriptionSuccess: null,
 };
 
 // ======================================
@@ -61,10 +68,12 @@ const customerSubscriptionSlice = createSlice({
             state.paymentVerificationError = null;
             state.paymentHistoryError = null;
             state.subscriptionsError = null;
+            state.deleteSubscriptionError = null;
         },
 
         clearSubscriptionMessage: (state) => {
             state.successMessage = null;
+            state.deleteSubscriptionSuccess = null;
         },
 
         clearCustomerSubscription: () => ({
@@ -212,6 +221,49 @@ const customerSubscriptionSlice = createSlice({
             .addCase(fetchCustomerSubscriptions.rejected, (state, action) => {
                 state.subscriptionsLoading = false;
                 state.subscriptionsError = action.payload;
+            });
+
+        // ======================================
+        // 6. DELETE CUSTOMER SUBSCRIPTION
+        // ======================================
+
+        builder
+            .addCase(deleteCustomerSubscription.pending, (state) => {
+                state.deleteSubscriptionLoading = true;
+                state.deleteSubscriptionError = null;
+                state.deleteSubscriptionSuccess = null;
+            })
+
+            .addCase(deleteCustomerSubscription.fulfilled, (state, action) => {
+                state.deleteSubscriptionLoading = false;
+
+                const deletedSubscriptionId =
+                    action.payload?.data?.subscriptionId;
+
+                if (deletedSubscriptionId) {
+                    const previousLength = state.subscriptions.length;
+
+                    state.subscriptions = state.subscriptions.filter(
+                        (item) => item._id !== deletedSubscriptionId
+                    );
+
+                    if (state.subscriptions.length < previousLength) {
+                        state.totalSubscriptions = Math.max(
+                            0,
+                            state.totalSubscriptions - 1
+                        );
+                    }
+                }
+
+                state.deleteSubscriptionSuccess =
+                    action.payload?.message ||
+                    "Subscription deleted successfully.";
+            })
+
+            .addCase(deleteCustomerSubscription.rejected, (state, action) => {
+                state.deleteSubscriptionLoading = false;
+                state.deleteSubscriptionError =
+                    action.payload || "Unable to delete subscription.";
             });
     },
 });
