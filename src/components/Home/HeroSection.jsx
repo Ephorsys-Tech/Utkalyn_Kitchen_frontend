@@ -6,6 +6,8 @@ import { AnimatePresence, motion } from "framer-motion";
 
 import foodhero from "../../assets/foodhero.png";
 import HeroBack from "../../assets/HeroBack.png";
+import { FaFacebookF, FaInstagram, FaYoutube } from "react-icons/fa";
+import { FaXTwitter } from "react-icons/fa6";
 
 // Only descriptions change. Heading remains constant.
 const descriptions = [
@@ -41,6 +43,33 @@ const initialPlates = [
     position: "bottom",
   },
 ];
+const socialLinks = [
+  {
+    label: 'Facebook',
+    icon: FaFacebookF,
+    url: 'https://www.facebook.com/ephorx',
+    hover: 'bg-[#1877F2] hover:border-[#1877F2]',
+  },
+  {
+    label: 'Instagram',
+    icon: FaInstagram,
+    url: 'https://www.instagram.com/ephorxofficial?utm_source=qr&gwpx=eWRuY2N6MDRheDZ5',
+    hover: 'bg-gradient-to-tr hover:from-[#FEDA75] via-[#FA7E1E] via-[#D62976] to-[#962FBF] ',
+  },
+  
+  {
+    label: 'X',
+    icon: FaXTwitter,
+    url: 'https://x.com/ephorxltd',
+    hover: 'bg-black hover:border-black',
+  },
+  {
+    label: 'YouTube',
+    icon: FaYoutube,
+    url: 'https://www.youtube.com/@Ephorxlimited',
+    hover: 'bg-[#FF0000] hover:border-[#FF0000]',
+  },
+]
 
 const HeroSection = () => {
   const [descriptionIndex, setDescriptionIndex] = useState(0);
@@ -149,6 +178,28 @@ const HeroSection = () => {
             </AnimatePresence>
           </div>
 
+          <div className="mb-3 flex items-center gap-3">
+            <span className="text-sm font-medium text-slate-200">
+              Follow us
+            </span>
+
+            <div className="flex gap-2">
+              {socialLinks.map(({ label, icon: Icon, url, hover }) => (
+                <a
+                  key={label}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  title={label}
+                  className={`flex h-9 w-9 items-center justify-center rounded-full text-slate-200 transition-all duration-300 ${hover} hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600`}
+                >
+                  <Icon size={15} />
+                </a>
+              ))}
+            </div>
+          </div>
+
           {/* Buttons */}
           <div className="mt-3 flex flex-wrap items-center gap-3 sm:mt-5 sm:gap-5">
 
@@ -177,6 +228,8 @@ const HeroSection = () => {
             </Link>
 
           </div>
+
+          
 
           {/* Small bottom accent */}
           <div className="mt-7 hidden items-center gap-3 lg:flex">

@@ -5,14 +5,14 @@ import { motion } from "framer-motion";
 
 const AboutCTA = () => {
   return (
-    <section className="bg-white px-5 pb-20 sm:px-8 sm:pb-1 lg:px-14 xl:px-20">
+    <section className="bg-white px-5 pb-1 sm:px-8 sm:pb-1 lg:px-14 xl:px-20">
 
       <motion.div
         initial={{ opacity: 0, y: 25 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.6 }}
-        className="rounded-3xl bg-red-50 px-6 py-12 text-center sm:px-12 sm:py-10"
+        className="rounded-3xl bg-red-50 px-6 py-1 text-center sm:px-12 sm:py-10"
       >
 
         <span className="text-sm font-bold uppercase tracking-[3px] text-red-600">

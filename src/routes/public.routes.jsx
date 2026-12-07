@@ -7,6 +7,8 @@ import Contact from '../web/pages/Contact'
 import NotFound from '../NotFound'
 import MainLayout from '../layouts/MainLayout'
 import PackageDetails from '../web/pages/PackageDetails'
+import PrivacyPolicy from '../web/pages/PrivacyPolicy'
+import TermsAndConditions from '../web/pages/TermsAndConditions'
 
 const PublicRoutes = (
   <Route path='/' element={<MainLayout />}>
@@ -16,6 +18,8 @@ const PublicRoutes = (
     <Route path='/packages' element={<Package />} />
     <Route path='/packages/:slug' element={<PackageDetails />} />
     <Route path='/contact' element={<Contact />} />
+    <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+<Route path="/terms-and-conditions" element={<TermsAndConditions />} />
     <Route path='*' element={<NotFound />} />
   </Route>
 )

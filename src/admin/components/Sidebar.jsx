@@ -5,7 +5,8 @@ import {
   Users,
   Package,
   Utensils,
-  LogOut
+  LogOut,
+  ClipboardList
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 
@@ -17,6 +18,11 @@ const menuItems = [
   { name: "Today's Meals", path: '/admin/today-meals', icon: Utensils },
   { name: 'Daily Menu', path: '/admin/menu', icon: CalendarDays },
   { name: 'Subscriptions Plans', path: '/admin/subscription', icon: Package },
+  {
+    name: 'Subscription Requests',
+    path: '/admin/subscription-requests',
+    icon: ClipboardList
+  },
   { name: 'Customers', path: '/admin/customers', icon: Users }
 ]
 
@@ -125,12 +131,11 @@ const AdminSidebar = ({
 
         {/* Bottom Section */}
         <div className='shrink-0 border-t border-[#F3EDE6] px-3 py-4'>
-          {/* Logout Button */}
           <button
             type='button'
             onClick={() => setShowLogoutModal(true)}
             title={!showLabels ? 'Logout' : undefined}
-            className='mt-1 flex h-11 w-full items-center gap-3 overflow-hidden rounded-xl px-3 text-gray-500 transition hover:bg-red-50 hover:text-red-700 cursor-pointer'
+            className='mt-1 flex h-11 w-full cursor-pointer items-center gap-3 overflow-hidden rounded-xl px-3 text-gray-500 transition hover:bg-red-50 hover:text-red-700'
           >
             <LogOut size={20} className='ml-px shrink-0' />
 
@@ -145,7 +150,6 @@ const AdminSidebar = ({
         </div>
       </aside>
 
-      {/* Logout Modal - Only one modal instance */}
       <LogoutModal isOpen={showLogoutModal} onClose={handleCloseLogoutModal} />
     </>
   )
