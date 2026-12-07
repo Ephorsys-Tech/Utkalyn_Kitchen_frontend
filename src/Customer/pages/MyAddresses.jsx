@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import {
   MapPin,
@@ -30,6 +30,17 @@ const MyAddresses = () => {
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState(initialForm)
   const [formError, setFormError] = useState('')
+
+  const formRef = useRef(null)
+
+useEffect(() => {
+  if (showForm && formRef.current) {
+    formRef.current.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    })
+  }
+}, [showForm])
 
   const registeredAddress = customer?.address
     ? {
@@ -175,6 +186,7 @@ const MyAddresses = () => {
 
       {showForm && (
         <form
+         ref={formRef}
           onSubmit={handleSubmit}
           className='mt-6 space-y-4 rounded-xl border border-gray-200 p-4 sm:p-5'
         >

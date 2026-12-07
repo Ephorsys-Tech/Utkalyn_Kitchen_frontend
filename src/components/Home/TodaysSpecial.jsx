@@ -140,59 +140,54 @@ const TodaysSpecial = () => {
               className="group relative mt-5"
             >
 
-              {/* Food Card */}
-              <div className="relative min-h-[175px] rounded-2xl bg-gradient-to-br from-red-600 via-red-700 to-orange-600 pb-5 pl-12 pr-4 pt-5 shadow-md shadow-gray-500/50 transition-all duration-300 group-hover:-translate-y-2 group-hover:shadow-xl group-hover:shadow-red-500/50">
+            
+{/* Food Card */}
+<div className="relative min-h-[175px] rounded-2xl bg-gradient-to-br from-red-600 via-red-700 to-orange-600 pb-5 pl-[118px] pr-4 pt-5 shadow-md shadow-gray-500/50 transition-all duration-300 group-hover:-translate-y-2 group-hover:shadow-xl group-hover:shadow-red-500/50">
 
-                {/* Food Image */}
-                <div className="absolute -left-5 -top-8 h-[132px] w-[132px] overflow-hidden rounded-full border-[5px] border-white bg-red-100 shadow-lg">
+  {/* Food Image */}
+  <div className="absolute -left-5 -top-8 h-[132px] w-[132px] overflow-hidden rounded-full border-[5px] border-white bg-red-100 shadow-lg">
+    <img
+      src={food.image?.url || foodhero}
+      alt={food.name}
+      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+    />
+  </div>
 
-                  <img
-                    src={food.image?.url || foodhero}
-                    alt={food.name}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
+  {/* Food Details */}
+  <div className="flex min-w-0 flex-col items-end text-right">
+    <h3 className="w-full break-words text-base font-bold text-yellow-500 sm:text-lg">
+      {food.name}
+    </h3>
 
-                </div>
+    <p className="mt-1 w-full break-words text-[12px] leading-5 text-gray-100">
+      {food.description}
+    </p>
+  </div>
 
-                {/* Food Details */}
-                <div className="mt-5 text-center">
+  {/* Veg / Non-Veg Indicator */}
+  <div className="mt-4 flex justify-end">
+    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-gray-600 shadow-sm">
+      <span
+        className={`flex h-2.5 w-2.5 shrink-0 items-center justify-center rounded-full border-2 ${
+          foodPreference === "veg"
+            ? "border-green-600"
+            : "border-red-600"
+        }`}
+      >
+        <span
+          className={`h-1 w-1 rounded-full ${
+            foodPreference === "veg"
+              ? "bg-green-600"
+              : "bg-red-600"
+          }`}
+        />
+      </span>
 
-                  <h3 className="text-base font-bold text-yellow-500 sm:text-lg">
-                    {food.name}
-                  </h3>
+      {foodPreference === "veg" ? "Veg" : "Non-Veg"}
+    </span>
+  </div>
 
-                  <p className="mt-1 text-[11px] text-gray-100">
-                    {food.description}
-                  </p>
-
-                </div>
-
-                {/* Veg / Non-Veg Indicator */}
-                <div className="mt-4 flex justify-center">
-                  <span className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-gray-600 shadow-sm">
-
-                    <span
-                      className={`h-2.5 w-2.5 rounded-full border-2 ${
-                        foodPreference === "veg"
-                          ? "border-green-600"
-                          : "border-red-600"
-                      }`}
-                    >
-                      <span
-                        className={`block h-full w-full scale-50 rounded-full ${
-                          foodPreference === "veg"
-                            ? "bg-green-600"
-                            : "bg-red-600"
-                        }`}
-                      />
-                    </span>
-
-                    {foodPreference === "veg" ? "Veg" : "Non-Veg"}
-
-                  </span>
-                </div>
-
-              </div>
+</div>
 
             </motion.div>
           ))

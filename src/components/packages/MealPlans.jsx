@@ -154,7 +154,7 @@ const MealPlans = () => {
                     setActiveTab(tab.id)
                     setExpandedCards([])
                   }}
-                  className={`flex shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-all sm:min-w-[140px] sm:px-6 ${
+                  className={`flex shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold transition-all sm:min-w-[140px] sm:px-6 cursor-pointer ${
                     active
                       ? 'bg-red-600 text-white shadow-md'
                       : 'text-gray-600 hover:bg-white hover:text-red-600'
@@ -358,7 +358,7 @@ const MealPlans = () => {
 
                     <button
                       onClick={() => handleChoosePlan(item)}
-                      className='flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 px-5 py-4 text-sm font-bold text-white transition-all duration-300 hover:bg-green-700 hover:shadow-lg'
+                      className='flex w-full items-center justify-center gap-2 rounded-xl bg-green-600 px-5 py-4 text-sm font-bold cursor-pointer text-white transition-all duration-300 hover:bg-green-700 hover:shadow-lg'
                     >
                       Choose this plan
                       <ArrowRight size={17} />
