@@ -8,6 +8,7 @@ import {
     fetchCustomerPaymentHistory,
     fetchCustomerSubscriptions,
     deleteCustomerSubscription,
+    fetchCustomerSubscriptionRequests,
 } from "./customerSubscriptionThunk";
 
 // ======================================
@@ -32,6 +33,12 @@ const initialState = {
     totalPayments: 0,
     paymentHistoryLoading: false,
     paymentHistoryError: null,
+
+    // Subscription requests
+    subscriptionRequests: [],
+    totalSubscriptionRequests: 0,
+    subscriptionRequestsLoading: false,
+    subscriptionRequestsError: null,
 
     // Checkout loading
     subscriptionLoading: false,
@@ -62,20 +69,24 @@ const customerSubscriptionSlice = createSlice({
     initialState,
 
     reducers: {
+        // Clear all errors
         clearSubscriptionErrors: (state) => {
             state.subscriptionError = null;
             state.paymentOrderError = null;
             state.paymentVerificationError = null;
             state.paymentHistoryError = null;
             state.subscriptionsError = null;
+            state.subscriptionRequestsError = null;
             state.deleteSubscriptionError = null;
         },
 
+        // Clear success messages
         clearSubscriptionMessage: (state) => {
             state.successMessage = null;
             state.deleteSubscriptionSuccess = null;
         },
 
+        // Reset customer subscription state
         clearCustomerSubscription: () => ({
             ...initialState,
         }),
@@ -262,8 +273,37 @@ const customerSubscriptionSlice = createSlice({
 
             .addCase(deleteCustomerSubscription.rejected, (state, action) => {
                 state.deleteSubscriptionLoading = false;
+
                 state.deleteSubscriptionError =
                     action.payload || "Unable to delete subscription.";
+            });
+
+        // ======================================
+        // 7. FETCH CUSTOMER SUBSCRIPTION REQUESTS
+        // ======================================
+
+        builder
+            .addCase(fetchCustomerSubscriptionRequests.pending, (state) => {
+                state.subscriptionRequestsLoading = true;
+                state.subscriptionRequestsError = null;
+            })
+
+            .addCase(fetchCustomerSubscriptionRequests.fulfilled, (state, action) => {
+                state.subscriptionRequestsLoading = false;
+
+                state.subscriptionRequests =
+                    action.payload?.requests || [];
+
+                state.totalSubscriptionRequests =
+                    action.payload?.totalRequests || 0;
+            })
+
+            .addCase(fetchCustomerSubscriptionRequests.rejected, (state, action) => {
+                state.subscriptionRequestsLoading = false;
+
+                state.subscriptionRequestsError =
+                    action.payload ||
+                    "Failed to fetch subscription requests.";
             });
     },
 });

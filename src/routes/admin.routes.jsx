@@ -13,6 +13,8 @@ import AdminTodayMeals from '../admin/pages/AdminTodayMeals'
 import ProtectedRoute from './protected.routes'
 import AdminCustomerDetails from '../admin/pages/CustomerDetails'
 import AdminCustomerEdit from '../admin/pages/EditCustomer'
+import AdminSubscriptionRequests from '../admin/pages/AdminSubscriptionRequests'
+import AdminSubscriptionRequestDetails from '../admin/pages/AdminSubscriptionRequestDetails'
 
 const AdminRoutes = (
   <Route path='/admin'>
@@ -37,6 +39,16 @@ const AdminRoutes = (
         <Route
           path='customers/:customerId/edit'
           element={<AdminCustomerEdit />}
+        />
+
+        <Route
+          path='/admin/subscription-requests'
+          element={<AdminSubscriptionRequests />}
+        />
+
+        <Route
+          path='/admin/subscription-requests/:id'
+          element={<AdminSubscriptionRequestDetails />}
         />
 
         {/* Other Management */}

@@ -25,6 +25,9 @@ import mealPlanReducer from "./features/mealPlan/mealPlanSlice";
 // Customer Subscription & Payment
 import customerSubscriptionReducer from "./features/customerSubscription/customerSubscriptionSlice";
 
+import adminSubscriptionRequestReducer from
+    "./features/adminSubscriptionRequest/adminSubscriptionRequestSlice";
+
 const rootReducer = combineReducers({
     auth: authReducer,
     adminCustomer: adminCustomerReducer,
@@ -34,6 +37,7 @@ const rootReducer = combineReducers({
     package: packageReducer,
     mealPlan: mealPlanReducer,
     customerSubscription: customerSubscriptionReducer,
+    adminSubscriptionRequest: adminSubscriptionRequestReducer,
 });
 
 export default rootReducer;

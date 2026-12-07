@@ -16,7 +16,6 @@ const getErrorMessage = (error, fallback) => {
 
 // ======================================
 // 1. CREATE CUSTOMER SUBSCRIPTION
-// Existing functionality retained
 // ======================================
 
 export const createCustomerSubscription = createAsyncThunk(
@@ -40,7 +39,6 @@ export const createCustomerSubscription = createAsyncThunk(
 
 // ======================================
 // 2. CREATE RAZORPAY PAYMENT ORDER
-// Payment-first flow
 // ======================================
 
 export const createCustomerPaymentOrder = createAsyncThunk(
@@ -134,7 +132,7 @@ export const fetchCustomerSubscriptions = createAsyncThunk(
 
 // ======================================
 // 6. DELETE CUSTOMER SUBSCRIPTION
-// Existing functionality retained
+// EXISTING FUNCTIONALITY RETAINED
 // ======================================
 
 export const deleteCustomerSubscription = createAsyncThunk(
@@ -152,6 +150,35 @@ export const deleteCustomerSubscription = createAsyncThunk(
                 getErrorMessage(
                     error,
                     "Unable to delete subscription."
+                )
+            );
+        }
+    }
+);
+
+// ======================================
+// 7. FETCH CUSTOMER SUBSCRIPTION REQUESTS
+// NEW API
+// ======================================
+
+export const fetchCustomerSubscriptionRequests = createAsyncThunk(
+    "customerSubscription/fetchCustomerSubscriptionRequests",
+    async (_, { rejectWithValue }) => {
+        try {
+            const response = await api.get(
+                "/customer/subscription-requests",
+                { withCredentials: true }
+            );
+
+            return response.data?.data || {
+                totalRequests: 0,
+                requests: [],
+            };
+        } catch (error) {
+            return rejectWithValue(
+                getErrorMessage(
+                    error,
+                    "Failed to fetch subscription requests."
                 )
             );
         }

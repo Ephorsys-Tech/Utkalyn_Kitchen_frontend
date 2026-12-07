@@ -7,7 +7,9 @@ import {
   Moon,
   IndianRupee,
   LoaderCircle,
-  Lock
+  Lock,
+  Leaf,
+  Drumstick
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 
@@ -21,6 +23,7 @@ import {
 const initialForm = {
   name: '',
   planType: 'monthly',
+  foodPreference: 'veg',
   mealPreference: 'both',
   description: '',
   price: '',
@@ -37,10 +40,40 @@ const planDurations = {
 
 const planOptions = ['trial', 'weekly', 'monthly']
 
+const foodOptions = [
+  {
+    value: 'veg',
+    label: 'Only Veg',
+    sub: 'Vegetarian meals only',
+    icon: Leaf
+  },
+  {
+    value: 'nonVeg',
+    label: 'Only Non-Veg',
+    sub: 'Non-vegetarian meals',
+    icon: Drumstick
+  }
+]
+
 const mealOptions = [
-  { value: 'both', label: 'Both Meals', sub: 'Lunch + Dinner', icon: Utensils },
-  { value: 'lunch', label: 'Lunch Only', sub: 'Lunch', icon: Sun },
-  { value: 'dinner', label: 'Dinner Only', sub: 'Dinner', icon: Moon }
+  {
+    value: 'both',
+    label: 'Both Meals',
+    sub: 'Lunch + Dinner',
+    icon: Utensils
+  },
+  {
+    value: 'lunch',
+    label: 'Lunch Only',
+    sub: 'Lunch',
+    icon: Sun
+  },
+  {
+    value: 'dinner',
+    label: 'Dinner Only',
+    sub: 'Dinner',
+    icon: Moon
+  }
 ]
 
 const labelCls = 'mb-1.5 block text-sm font-semibold text-gray-700'
@@ -68,7 +101,7 @@ const CreatePackageModal = ({
 
   const isEditing = Boolean(editingPackage)
 
-  // Form initialize
+  // Initialize form for create/edit.
   useEffect(() => {
     if (!isOpen) return
 
@@ -76,6 +109,7 @@ const CreatePackageModal = ({
       setFormData({
         name: editingPackage.name || '',
         planType: editingPackage.planType || 'monthly',
+        foodPreference: editingPackage.foodPreference || 'veg',
         mealPreference: editingPackage.mealPreference || 'both',
         description: editingPackage.description || '',
         price: editingPackage.price ?? '',
@@ -92,7 +126,6 @@ const CreatePackageModal = ({
     setErrors({})
   }, [isOpen, editingPackage])
 
-  // Input change
   const handleChange = e => {
     const { name, value, type, checked } = e.target
 
@@ -113,6 +146,10 @@ const CreatePackageModal = ({
 
     if (!formData.name.trim()) {
       newErrors.name = 'Package name is required.'
+    }
+
+    if (!['veg', 'nonVeg'].includes(formData.foodPreference)) {
+      newErrors.foodPreference = 'Please select the package food type.'
     }
 
     if (
@@ -136,6 +173,8 @@ const CreatePackageModal = ({
 
     const packageData = {
       name: formData.name.trim(),
+      foodPreference: formData.foodPreference,
+      mealPreference: formData.mealPreference,
       description: formData.description.trim(),
       price: Number(formData.price),
       features: formData.features
@@ -160,8 +199,7 @@ const CreatePackageModal = ({
         await dispatch(
           createPackage({
             ...packageData,
-            planType: formData.planType,
-            mealPreference: formData.mealPreference
+            planType: formData.planType
           })
         ).unwrap()
 
@@ -203,7 +241,7 @@ const CreatePackageModal = ({
               name='name'
               value={formData.name}
               onChange={handleChange}
-              placeholder='e.g. Monthly Lunch + Dinner'
+              placeholder='e.g. Monthly Veg Lunch + Dinner'
               className={`${inputCls(errors.name)} px-3`}
             />
 
@@ -240,7 +278,7 @@ const CreatePackageModal = ({
           </div>
         </div>
 
-        {/* Plan type + Meal preference */}
+        {/* Plan Setup */}
         <div className='rounded-xl border border-gray-200 bg-[#fffdfa] p-4'>
           <div className='mb-3 flex items-center justify-between'>
             <p className='text-sm font-semibold text-gray-800'>Plan Setup</p>
@@ -248,11 +286,12 @@ const CreatePackageModal = ({
             {isEditing && (
               <span className='inline-flex items-center gap-1 text-xs text-gray-400'>
                 <Lock size={12} />
-                Cannot be changed while editing
+                Duration type cannot be changed while editing
               </span>
             )}
           </div>
 
+          {/* Duration */}
           <label className={labelCls}>Subscription Duration</label>
 
           <div className='grid grid-cols-3 gap-2'>
@@ -262,9 +301,12 @@ const CreatePackageModal = ({
                 type='button'
                 disabled={isEditing}
                 onClick={() =>
-                  setFormData(prev => ({ ...prev, planType: type }))
+                  setFormData(prev => ({
+                    ...prev,
+                    planType: type
+                  }))
                 }
-                className={`rounded-lg border px-2 py-2.5 text-sm font-semibold capitalize transition ${
+                className={`cursor-pointer rounded-lg border px-2 py-2.5 text-sm font-semibold capitalize transition ${
                   formData.planType === type
                     ? 'border-red-700 bg-red-50 text-red-700'
                     : 'border-gray-200 bg-white text-gray-600 hover:border-red-300'
@@ -275,7 +317,54 @@ const CreatePackageModal = ({
             ))}
           </div>
 
-          <label className={`${labelCls} mt-4`}>Meal Preference</label>
+          {/* Food Type */}
+          <label className={`${labelCls} mt-4`}>
+            Package Food Type <span className='text-red-600'>*</span>
+          </label>
+
+          <div className='grid grid-cols-1 gap-2 sm:grid-cols-2'>
+            {foodOptions.map(food => {
+              const Icon = food.icon
+              const selected = formData.foodPreference === food.value
+
+              return (
+                <button
+                  key={food.value}
+                  type='button'
+                  onClick={() =>
+                    setFormData(prev => ({
+                      ...prev,
+                      foodPreference: food.value
+                    }))
+                  }
+                  aria-pressed={selected}
+                  className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-3 text-left transition ${
+                    selected
+                      ? 'border-red-700 bg-red-50 text-red-700'
+                      : 'border-gray-200 bg-white text-gray-600 hover:border-red-300'
+                  }`}
+                >
+                  <Icon size={20} />
+
+                  <div>
+                    <p className='text-sm font-semibold'>{food.label}</p>
+                    <p className='text-[11px] opacity-70'>{food.sub}</p>
+                  </div>
+
+                  {selected && (
+                    <span className='ml-auto text-xs font-bold'>Selected</span>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+
+          {errors.foodPreference && (
+            <p className='mt-1 text-xs text-red-600'>{errors.foodPreference}</p>
+          )}
+
+          {/* Meal Timing */}
+          <label className={`${labelCls} mt-4`}>Meal Timing</label>
 
           <div className='grid grid-cols-1 gap-2 sm:grid-cols-3'>
             {mealOptions.map(meal => {
@@ -286,18 +375,18 @@ const CreatePackageModal = ({
                 <button
                   key={meal.value}
                   type='button'
-                  disabled={isEditing}
                   onClick={() =>
                     setFormData(prev => ({
                       ...prev,
                       mealPreference: meal.value
                     }))
                   }
-                  className={`flex items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left transition ${
+                  aria-pressed={selected}
+                  className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2.5 text-left transition ${
                     selected
                       ? 'border-red-700 bg-red-50 text-red-700'
                       : 'border-gray-200 bg-white text-gray-600 hover:border-red-300'
-                  } disabled:cursor-not-allowed disabled:opacity-70`}
+                  }`}
                 >
                   <Icon size={18} />
 
@@ -312,9 +401,10 @@ const CreatePackageModal = ({
             })}
           </div>
 
-          {/* Duration info */}
+          {/* Duration Info */}
           <div className='mt-3 flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-xs text-gray-500 ring-1 ring-[#f0e5d9]'>
             <CalendarDays size={15} className='text-[#a91d24]' />
+
             <span>
               Package duration: <b className='text-gray-700'>{duration} Days</b>{' '}
               (auto set by plan)
@@ -379,6 +469,7 @@ const CreatePackageModal = ({
             <p className='text-sm font-semibold text-gray-700'>
               Package Status
             </p>
+
             <p className='mt-0.5 text-xs text-gray-500'>
               Control package visibility for customers.
             </p>
@@ -389,9 +480,12 @@ const CreatePackageModal = ({
             role='switch'
             aria-checked={formData.isActive}
             onClick={() =>
-              setFormData(prev => ({ ...prev, isActive: !prev.isActive }))
+              setFormData(prev => ({
+                ...prev,
+                isActive: !prev.isActive
+              }))
             }
-            className='flex items-center gap-2.5 cursor-pointer'
+            className='flex cursor-pointer items-center gap-2.5'
           >
             <span
               className={`text-sm font-semibold ${
@@ -421,7 +515,7 @@ const CreatePackageModal = ({
             type='button'
             onClick={onClose}
             disabled={submitLoading}
-            className='inline-flex h-10 items-center cursor-pointer justify-center rounded-lg border border-gray-200 px-5 text-sm font-semibold text-gray-600 transition hover:bg-gray-50 disabled:opacity-50'
+            className='inline-flex h-10 cursor-pointer items-center justify-center rounded-lg border border-gray-200 px-5 text-sm font-semibold text-gray-600 transition hover:bg-gray-50 disabled:opacity-50'
           >
             Cancel
           </button>
@@ -429,7 +523,7 @@ const CreatePackageModal = ({
           <button
             type='submit'
             disabled={submitLoading}
-            className='inline-flex h-10 items-center cursor-pointer justify-center gap-2 rounded-lg bg-red-700 px-6 text-sm font-semibold text-white transition hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60'
+            className='inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-red-700 px-6 text-sm font-semibold text-white transition hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60'
           >
             {submitLoading ? (
               <>
