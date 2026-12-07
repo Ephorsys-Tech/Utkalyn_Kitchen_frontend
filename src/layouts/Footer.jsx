@@ -1,25 +1,16 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
   ArrowUpRight,
-  ChefHat,
-  Camera,
   Clock,
-  Leaf,
   Mail,
   MapPin,
-  MessageCircle,
   Phone,
-  Play,
-  Send,
-  Share2,
-  ShieldCheck,
   ShoppingBag,
-  ThumbsUp,
-  Truck
 } from 'lucide-react'
 import logo from '../assets/logo.png'
+import { FaFacebookF, FaInstagram, FaYoutube } from 'react-icons/fa'
+import { FaXTwitter } from 'react-icons/fa6'
 
 const footerLinks = {
   explore: [
@@ -37,20 +28,35 @@ const footerLinks = {
 }
 
 // TODO: apne real social links yaha daal dena
-const socials = [
-  { name: 'Instagram', icon: Camera, href: '#' },
-  { name: 'Facebook', icon: ThumbsUp, href: '#' },
-  { name: 'WhatsApp', icon: MessageCircle, href: '#' },
-  { name: 'YouTube', icon: Play, href: '#' },
-  { name: 'Share', icon: Share2, href: '#' }
+const socialLinks = [
+  {
+    label: 'Facebook',
+    icon: FaFacebookF,
+    url: 'https://www.facebook.com/ephorx',
+    hover: 'bg-[#1877F2] transition-all duration-300 hover:-translate-y-1 hover:bg-amber-400 hover:text-red-900',
+  },
+  {
+    label: 'Instagram',
+    icon: FaInstagram,
+    url: 'https://www.instagram.com/ephorxofficial?utm_source=qr&gwpx=eWRuY2N6MDRheDZ5',
+    hover: 'bg-gradient-to-tr from-[#FEDA75] via-[#FA7E2E] via-[#D62976] to-[#962FBF]  transition-all duration-300 hover:-translate-y-1 hover:bg-amber-400 hover:text-red-900',
+  },
+  
+  {
+    label: 'X',
+    icon: FaXTwitter,
+    url: 'https://x.com/ephorxltd',
+    hover: 'bg-black transition-all duration-300 hover:-translate-y-1 hover:bg-amber-400 hover:text-red-900',
+  },
+  {
+    label: 'YouTube',
+    icon: FaYoutube,
+    url: 'https://www.youtube.com/@Ephorxlimited',
+    hover: 'bg-[#FF0000] transition-all duration-300 hover:-translate-y-1 hover:bg-amber-400 hover:text-red-900',
+  },
 ]
 
-const perks = [
-  { icon: Leaf, title: 'Fresh Ingredients', text: 'Sourced every morning' },
-  { icon: ChefHat, title: 'Chef Prepared', text: 'Cooked with care' },
-  { icon: ShieldCheck, title: 'Hygienic Kitchen', text: 'Clean and certified' },
-  { icon: Truck, title: 'On-time Delivery', text: 'Hot at your door' }
-]
+
 
 const fadeUp = {
   hidden: { opacity: 0, y: 20 },
@@ -78,16 +84,8 @@ const FooterColumn = ({ title, links }) => (
 )
 
 const Footer = () => {
-  const [email, setEmail] = useState('')
-  const [subscribed, setSubscribed] = useState(false)
-
-  const handleSubscribe = e => {
-    e.preventDefault()
-    if (!email.trim()) return
-    // TODO: yaha newsletter API call lagana
-    setSubscribed(true)
-    setEmail('')
-  }
+ 
+ 
 
   return (
     <footer className='bg-[#FAF7F0] px-4 pb-27 sm:pb-0 pt-0 sm:px-8 lg:px-14 xl:px-20'>
@@ -130,20 +128,6 @@ const Footer = () => {
           </div>
         </div>
 
-        {/* ===== Perks strip ===== */}
-        <div className='relative z-10 grid grid-cols-2 gap-6 border-b border-white/15 px-6 py-8 sm:px-10 lg:grid-cols-4 lg:px-12 xl:px-16'>
-          {perks.map(({ icon: Icon, title, text }) => (
-            <div key={title} className='flex items-center gap-3'>
-              <div className='flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/15 text-amber-300 ring-1 ring-white/20'>
-                <Icon size={20} />
-              </div>
-              <div>
-                <p className='text-sm font-bold text-white'>{title}</p>
-                <p className='text-xs text-red-100'>{text}</p>
-              </div>
-            </div>
-          ))}
-        </div>
 
         {/* ===== Main columns ===== */}
         <motion.div
@@ -159,7 +143,7 @@ const Footer = () => {
           {/* Brand + Newsletter */}
           <motion.div variants={fadeUp} className='col-span-2 lg:col-span-4'>
             <Link to='/' className='group inline-flex items-center gap-3'>
-              <div className='flex h-14 w-14 items-center justify-center rounded-full bg-white p-1.5 shadow-lg transition-transform duration-300 group-hover:-rotate-6'>
+              <div className='flex h-14 w-14 items-center justify-center rounded-full shadow-lg transition-transform duration-300 group-hover:-rotate-6'>
                 <img
                   src={logo}
                   alt='Fresh Meals logo'
@@ -176,40 +160,7 @@ const Footer = () => {
               Good food for your everyday life.
             </p>
 
-            {/* Newsletter */}
-            <form onSubmit={handleSubscribe} className='mt-7 max-w-sm'>
-              <label
-                htmlFor='footer-email'
-                className='text-sm font-semibold text-white'
-              >
-                Get offers and new menu updates
-              </label>
-              <div className='mt-3 flex items-center rounded-full bg-white p-1.5 shadow-lg shadow-black/10 focus-within:ring-2 focus-within:ring-amber-300'>
-                <input
-                  id='footer-email'
-                  type='email'
-                  value={email}
-                  onChange={e => {
-                    setEmail(e.target.value)
-                    setSubscribed(false)
-                  }}
-                  placeholder='Enter your email'
-                  className='min-w-0 flex-1 bg-transparent px-4 text-sm text-[#252525] outline-none placeholder:text-gray-400'
-                />
-                <button
-                  type='submit'
-                  aria-label='Subscribe'
-                  className='flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-600 text-white transition-all duration-300 hover:bg-red-700 active:scale-95'
-                >
-                  <Send size={16} />
-                </button>
-              </div>
-              {subscribed && (
-                <p className='mt-2 text-xs font-medium text-amber-200'>
-                  Thanks for subscribing!
-                </p>
-              )}
-            </form>
+           
           </motion.div>
 
           <FooterColumn title='Explore' links={footerLinks.explore} />
@@ -262,21 +213,41 @@ const Footer = () => {
               © {new Date().getFullYear()} Fresh Meals. All rights reserved.
             </p>
 
-            <div className='flex items-center gap-2'>
-              {socials.map(({ name, icon: Icon, href }) => (
+          <div className="mb-3 flex items-center gap-3">
+           
+
+            <div className="flex gap-2">
+              {socialLinks.map(({ label, icon: Icon, url, hover }) => (
                 <a
-                  key={name}
-                  href={href}
-                  aria-label={name}
-                  target='_blank'
-                  rel='noreferrer'
-                  className='flex h-9 w-9 items-center justify-center rounded-full bg-white/15 text-white transition-all duration-300 hover:-translate-y-1 hover:bg-amber-400 hover:text-red-900'
+                  key={label}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  title={label}
+                  className={`flex h-9 w-9 items-center justify-center rounded-full text-slate-200 transition-all duration-300 ${hover} hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600`}
                 >
-                  <Icon size={16} />
+                  <Icon size={15} />
                 </a>
               ))}
             </div>
+          </div>
 
+          <div className="flex  gap-3">
+  <Link
+    to="/privacy-policy"
+    className="text-sm text-gray-400 transition hover:text-yellow-500"
+  >
+    Privacy Policy
+  </Link>
+
+  <Link
+    to="/terms-and-conditions"
+    className="text-sm text-gray-400 transition hover:text-yellow-500"
+  >
+    Terms & Conditions
+  </Link>
+</div>
             <Link
               to='/contact'
               className='text-xs font-bold text-white transition-colors hover:text-amber-300'

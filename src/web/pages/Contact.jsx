@@ -1,6 +1,5 @@
 import ContactHero from '../../components/contact/ContactHero'
 import ContactInfo from '../../components/contact/ContactInfo'
-import ContactForm from '../../components/contact/ContactForm'
 import ContactCTA from '../../components/contact/ContactCTA'
 import SEO from '../../components/SEO'
 
@@ -13,7 +12,6 @@ const Contact = () => {
 />
          <ContactHero />
       <ContactInfo />
-      <ContactForm />
       <ContactCTA />
     </main>
   )

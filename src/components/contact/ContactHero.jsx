@@ -7,7 +7,7 @@ import foodHero from "../../assets/foodhero.png";
 const ContactHero = () => {
   return (
     <section className="relative overflow-hidden bg-[#FAF7F0]">
-      <div className="relative grid min-h-[500px] items-center gap-12 px-5 py-18 sm:px-8 sm:py-25 lg:min-h-[560px] lg:grid-cols-2 lg:gap-10 lg:px-14 xl:px-20">
+      <div className="relative grid min-h-[500px] items-center gap-12 px-5 pt-3 pb-12 sm:px-8 sm:py-10 lg:min-h-[560px] lg:grid-cols-2 lg:gap-10 lg:px-14 xl:px-20">
 
         {/* LEFT CONTENT */}
         <motion.div
