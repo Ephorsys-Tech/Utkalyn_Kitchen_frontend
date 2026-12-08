@@ -5,6 +5,9 @@ import { ArrowRight } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 
 import foodhero from "../../assets/foodhero.png";
+import foodhero1 from "../../assets/foodhero1.png";
+import foodhero2 from "../../assets/foodhero2.png";
+
 import HeroBack from "../../assets/HeroBack.png";
 import { FaFacebookF, FaInstagram, FaYoutube } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
@@ -34,12 +37,12 @@ const initialPlates = [
   },
   {
     id: 2,
-    image: foodhero,
+    image: foodhero1,
     position: "top",
   },
   {
     id: 3,
-    image: foodhero,
+    image: foodhero2,
     position: "bottom",
   },
 ];
