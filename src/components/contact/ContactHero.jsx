@@ -2,7 +2,7 @@
 import { motion } from "framer-motion";
 import {  MessageCircle } from "lucide-react";
 
-import foodHero from "../../assets/foodhero.png";
+import contactImage from "../../assets/contactImage.jpeg";
 
 const ContactHero = () => {
   return (
@@ -71,7 +71,7 @@ const ContactHero = () => {
               <div className="absolute left-0 top-0 h-12 w-12 rounded-tl-2xl border-l-2 border-t-2 border-red-600/50" />
 
               <img
-                src={foodHero}
+                src={contactImage}
                 alt="Freshly prepared delicious meals"
                 className="relative z-10 max-h-[380px] w-full object-contain"
               />

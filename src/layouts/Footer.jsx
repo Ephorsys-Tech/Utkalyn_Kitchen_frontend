@@ -236,14 +236,14 @@ const Footer = () => {
           <div className="flex  gap-3">
   <Link
     to="/privacy-policy"
-    className="text-sm text-gray-400 transition hover:text-yellow-500"
+    className="text-sm text-gray-200 transition hover:text-yellow-500"
   >
     Privacy Policy
   </Link>
 
   <Link
     to="/terms-and-conditions"
-    className="text-sm text-gray-400 transition hover:text-yellow-500"
+    className="text-sm text-gray-200 transition hover:text-yellow-500"
   >
     Terms & Conditions
   </Link>
