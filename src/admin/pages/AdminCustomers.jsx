@@ -18,6 +18,10 @@ import { fetchAdminCustomers } from '../../redux/features/adminCustomer/adminCus
 
 const LIMIT = 10
 
+// ======================================
+// FORMAT DATE
+// ======================================
+
 const formatDate = date => {
   if (!date) return '—'
 
@@ -32,14 +36,25 @@ const formatDate = date => {
   })
 }
 
+// ======================================
+// CUSTOMER STATUS
+// ======================================
+
 const getStatus = customer => {
   if (customer.isBlocked || customer.accountStatus === 'blocked')
     return 'blocked'
+
   if (customer.accountStatus === 'suspended') return 'suspended'
   if (customer.accountStatus === 'pending') return 'pending'
+
   if (customer.isActive && customer.accountStatus === 'active') return 'active'
+
   return 'inactive'
 }
+
+// ======================================
+// CUSTOMER INITIALS
+// ======================================
 
 const getInitials = (name = '') =>
   name
@@ -49,6 +64,10 @@ const getInitials = (name = '') =>
     .join('')
     .slice(0, 2)
     .toUpperCase() || 'CU'
+
+// ======================================
+// ADMIN CUSTOMERS COMPONENT
+// ======================================
 
 const AdminCustomers = () => {
   const dispatch = useDispatch()
@@ -63,24 +82,17 @@ const AdminCustomers = () => {
   } = useSelector(state => state.adminCustomer)
 
   const [search, setSearch] = useState('')
-  const [debouncedSearch, setDebouncedSearch] = useState('')
   const [filter, setFilter] = useState('all')
   const [page, setPage] = useState(1)
 
-  // Sirf search debounce hota hai, filter/page turant apply hote hain
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(search.trim())
-      setPage(1)
-    }, 350)
-
-    return () => clearTimeout(timer)
-  }, [search])
+  // ======================================
+  // FETCH CUSTOMERS
+  // Search is handled locally in frontend
+  // ======================================
 
   const loadCustomers = () =>
     dispatch(
       fetchAdminCustomers({
-        search: debouncedSearch,
         status: filter,
         page,
         limit: LIMIT
@@ -90,13 +102,34 @@ const AdminCustomers = () => {
   useEffect(() => {
     loadCustomers()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dispatch, debouncedSearch, filter, page])
+  }, [dispatch, filter, page])
+
+  // ======================================
+  // FRONTEND CUSTOMER SEARCH
+  // ======================================
+
+  const searchValue = search.trim().toLowerCase()
+
+  const filteredCustomers = customers.filter(customer => {
+    if (!searchValue) return true
+
+    return (
+      customer.customerId?.toLowerCase().includes(searchValue) ||
+      customer.fullName?.toLowerCase().includes(searchValue) ||
+      customer.email?.toLowerCase().includes(searchValue) ||
+      customer.phone?.toLowerCase().includes(searchValue) ||
+      customer.altPhone?.toLowerCase().includes(searchValue)
+    )
+  })
+
+  // ======================================
+  // FILTER HANDLERS
+  // ======================================
 
   const hasFilters = Boolean(search) || filter !== 'all'
 
   const clearFilters = () => {
     setSearch('')
-    setDebouncedSearch('')
     setFilter('all')
     setPage(1)
   }
@@ -106,13 +139,20 @@ const AdminCustomers = () => {
     setPage(1)
   }
 
+  // ======================================
+  // STATISTICS
+  // ======================================
+
   const totalCustomers =
     statistics.totalCustomers ?? pagination.totalCustomers ?? 0
 
-  // Counts sirf wahi tabs mein dikhte hain jinka data API deti hai
   const tabs = [
     { value: 'all', label: 'All', count: totalCustomers },
-    { value: 'active', label: 'Active', count: statistics.activeCustomers },
+    {
+      value: 'active',
+      label: 'Active',
+      count: statistics.activeCustomers
+    },
     {
       value: 'inactive',
       label: 'Inactive',
@@ -123,35 +163,51 @@ const AdminCustomers = () => {
     { value: 'blocked', label: 'Blocked' }
   ]
 
+  // ======================================
+  // PAGINATION
+  // ======================================
+
   const totalPages = Math.max(1, pagination.totalPages || 1)
   const currentPage = pagination.currentPage || page
-  const resultCount = pagination.totalCustomers ?? customers.length
+
+  // ======================================
+  // NAVIGATION
+  // ======================================
 
   const openCustomer = id => navigate(`/admin/customers/${id}`)
+
   const editCustomer = id => navigate(`/admin/customers/${id}/edit`)
+
+  // ======================================
+  // UI
+  // ======================================
 
   return (
     <div className='min-h-screen bg-[#FAF7F0] px-3 py-4 sm:px-5 lg:px-1'>
       <div className='mx-auto max-w-[1600px] space-y-5'>
-        {/* Header + search */}
+        {/* HEADER + SEARCH */}
+
         <header className='flex flex-col gap-4 md:flex-row md:items-end md:justify-between'>
           <div>
             <h1 className='text-2xl font-bold text-[#242424] sm:text-3xl'>
               Customers
             </h1>
+
             <p className='mt-1 text-sm text-[#827A70]'>
               Search customers and open their details.
             </p>
           </div>
 
           <div className='flex gap-2'>
+            {/* SEARCH INPUT */}
+
             <div className='flex h-11 flex-1 items-center gap-2.5 rounded-xl border border-[#E8E1D7] bg-white px-3 transition focus-within:border-[#B91C1C] focus-within:ring-2 focus-within:ring-[#B91C1C]/10 md:w-80 md:flex-none'>
               <Search size={17} className='shrink-0 text-[#9A9186]' />
 
               <input
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                placeholder='Search by name, email or phone'
+                placeholder='Search by ID, name, email or phone'
                 aria-label='Search customers'
                 className='w-full bg-transparent text-sm text-[#242424] outline-none placeholder:text-[#AAA198]'
               />
@@ -168,6 +224,8 @@ const AdminCustomers = () => {
               )}
             </div>
 
+            {/* REFRESH */}
+
             <button
               type='button'
               onClick={loadCustomers}
@@ -181,7 +239,8 @@ const AdminCustomers = () => {
           </div>
         </header>
 
-        {/* Status tabs - counts yahin dikhte hain, alag stat cards nahi */}
+        {/* STATUS TABS */}
+
         <div
           role='tablist'
           aria-label='Filter by status'
@@ -204,6 +263,7 @@ const AdminCustomers = () => {
                 }`}
               >
                 {item.label}
+
                 {item.count !== undefined && item.count !== null && (
                   <span className='text-xs font-medium text-[#A0978C]'>
                     {Number(item.count).toLocaleString('en-IN')}
@@ -214,16 +274,21 @@ const AdminCustomers = () => {
           })}
         </div>
 
-        {/* Table */}
+        {/* CUSTOMER TABLE */}
+
         <section className='overflow-hidden rounded-2xl border border-[#E8DFD1] bg-white'>
-          {/* Error */}
+          {/* ERROR */}
+
           {!loading && error && (
             <div className='px-5 py-16 text-center'>
               <AlertCircle size={34} className='mx-auto text-red-500' />
+
               <p className='mt-3 text-sm font-bold text-[#242424]'>
                 Could not load customers
               </p>
+
               <p className='mt-1 text-xs text-[#92887D]'>{error}</p>
+
               <button
                 type='button'
                 onClick={loadCustomers}
@@ -236,16 +301,24 @@ const AdminCustomers = () => {
 
           {!error && (
             <>
-              {/* Desktop table */}
+              {/* DESKTOP TABLE */}
+
               <div className='hidden overflow-x-auto md:block'>
                 <table className='w-full min-w-[820px] border-collapse text-left'>
                   <thead>
                     <tr className='border-b border-[#EDE6DA] text-xs font-semibold text-[#8B8175]'>
                       <th className='px-6 py-3.5 font-semibold'>Customer</th>
+
+                      <th className='px-6 py-3.5 font-semibold'>ID</th>
+
                       <th className='px-4 py-3.5 font-semibold'>Phone</th>
+
                       <th className='px-4 py-3.5 font-semibold'>Email</th>
+
                       <th className='px-4 py-3.5 font-semibold'>Joined</th>
+
                       <th className='px-4 py-3.5 font-semibold'>Status</th>
+
                       <th className='px-6 py-3.5 text-right font-semibold'>
                         Actions
                       </th>
@@ -257,7 +330,7 @@ const AdminCustomers = () => {
                       ? Array.from({ length: 6 }).map((_, i) => (
                           <SkeletonRow key={i} />
                         ))
-                      : customers.map(customer => (
+                      : filteredCustomers.map(customer => (
                           <tr
                             key={customer._id}
                             onClick={() => openCustomer(customer._id)}
@@ -266,10 +339,15 @@ const AdminCustomers = () => {
                             <td className='px-6 py-3.5'>
                               <div className='flex items-center gap-3'>
                                 <Avatar customer={customer} />
+
                                 <p className='max-w-[200px] truncate text-sm font-semibold text-[#242424]'>
                                   {customer.fullName || 'Unnamed customer'}
                                 </p>
                               </div>
+                            </td>
+
+                            <td className='whitespace-nowrap px-4 py-3.5 text-sm font-semibold text-[#B91C1C]'>
+                              {customer.customerId || '—'}
                             </td>
 
                             <td className='whitespace-nowrap px-4 py-3.5 text-sm text-[#514A42]'>
@@ -297,6 +375,7 @@ const AdminCustomers = () => {
                                   }`}
                                   onClick={() => openCustomer(customer._id)}
                                 />
+
                                 <IconAction
                                   icon={Pencil}
                                   label={`Edit ${
@@ -312,7 +391,8 @@ const AdminCustomers = () => {
                 </table>
               </div>
 
-              {/* Mobile list - table chhoti screen pe fit nahi hoti */}
+              {/* MOBILE CUSTOMER LIST */}
+
               <div className='divide-y divide-[#F4EFE7] md:hidden'>
                 {loading
                   ? Array.from({ length: 5 }).map((_, i) => (
@@ -321,7 +401,7 @@ const AdminCustomers = () => {
                         <div className='h-3 w-2/3 rounded bg-[#F5F0E8]' />
                       </div>
                     ))
-                  : customers.map(customer => (
+                  : filteredCustomers.map(customer => (
                       <div
                         key={customer._id}
                         onClick={() => openCustomer(customer._id)}
@@ -334,12 +414,18 @@ const AdminCustomers = () => {
                             <p className='truncate text-sm font-semibold text-[#242424]'>
                               {customer.fullName || 'Unnamed customer'}
                             </p>
+
                             <StatusBadge customer={customer} />
                           </div>
+
+                          <p className='mt-0.5 text-xs font-semibold text-[#B91C1C]'>
+                            {customer.customerId || '—'}
+                          </p>
 
                           <p className='mt-0.5 text-xs text-[#625B53]'>
                             {customer.phone || '—'}
                           </p>
+
                           <p className='truncate text-xs text-[#827A70]'>
                             {customer.email || '—'}
                           </p>
@@ -354,16 +440,19 @@ const AdminCustomers = () => {
                     ))}
               </div>
 
-              {/* Empty */}
-              {!loading && customers.length === 0 && (
+              {/* EMPTY STATE */}
+
+              {!loading && filteredCustomers.length === 0 && (
                 <EmptyState hasFilters={hasFilters} onClear={clearFilters} />
               )}
 
-              {/* Pagination */}
+              {/* PAGINATION */}
+
               {!loading && customers.length > 0 && (
                 <div className='flex flex-col gap-3 border-t border-[#EDE6DA] px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6'>
                   <p className='text-xs text-[#827A70]'>
-                    Showing {customers.length} of {resultCount} customers
+                    Showing {filteredCustomers.length} of {customers.length}{' '}
+                    customers on this page
                   </p>
 
                   <div className='flex items-center justify-between gap-3 sm:justify-end'>
@@ -401,6 +490,10 @@ const AdminCustomers = () => {
   )
 }
 
+// ======================================
+// AVATAR COMPONENT
+// ======================================
+
 const Avatar = ({ customer }) => (
   <div className='flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#F5F0E8] text-xs font-bold text-[#B91C1C]'>
     {customer.profileImage?.url ? (
@@ -415,13 +508,17 @@ const Avatar = ({ customer }) => (
   </div>
 )
 
+// ======================================
+// ICON ACTION COMPONENT
+// ======================================
+
 const IconAction = ({ icon: Icon, label, onClick }) => (
   <button
     type='button'
     title={label}
     aria-label={label}
     onClick={e => {
-      e.stopPropagation() // row click trigger na ho
+      e.stopPropagation()
       onClick()
     }}
     className='cursor-pointer rounded-lg p-2 text-[#81796F] transition hover:bg-[#FFF2D0] hover:text-[#B91C1C] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C]'
@@ -429,6 +526,10 @@ const IconAction = ({ icon: Icon, label, onClick }) => (
     <Icon size={17} />
   </button>
 )
+
+// ======================================
+// STATUS BADGE
+// ======================================
 
 const StatusBadge = ({ customer }) => {
   const status = getStatus(customer)
@@ -458,6 +559,10 @@ const StatusBadge = ({ customer }) => {
   )
 }
 
+// ======================================
+// SKELETON ROW
+// ======================================
+
 const SkeletonRow = () => (
   <tr className='animate-pulse border-b border-[#F4EFE7] last:border-0'>
     <td className='px-6 py-3.5'>
@@ -466,13 +571,18 @@ const SkeletonRow = () => (
         <div className='h-3 w-28 rounded bg-[#F0EBE3]' />
       </div>
     </td>
-    {Array.from({ length: 5 }).map((_, i) => (
+
+    {Array.from({ length: 6 }).map((_, i) => (
       <td key={i} className='px-4 py-3.5'>
         <div className='h-3 w-20 rounded bg-[#F5F0E8]' />
       </td>
     ))}
   </tr>
 )
+
+// ======================================
+// EMPTY STATE
+// ======================================
 
 const EmptyState = ({ hasFilters, onClear }) => (
   <div className='px-5 py-16 text-center'>
@@ -486,7 +596,7 @@ const EmptyState = ({ hasFilters, onClear }) => (
 
     <p className='mt-1 text-xs text-[#92887D]'>
       {hasFilters
-        ? 'Try a different name, email, phone number or status.'
+        ? 'Try a different customer ID, name, email, phone number or status.'
         : 'Customers will show up here once they register.'}
     </p>
 
